@@ -232,9 +232,9 @@ void CursorHandler::cursorMove(const int & x, const int & y)
 Point CursorHandler::getPivotOffset()
 {
 	if (dndObject)
-		return dndObject->dimensions() / 2 * ENGINE->screenHandler().getScalingFactor();
+		return dndObject->dimensions() / 2;
 
-	return cursors.at(currentCursorIndex).pivot * ENGINE->screenHandler().getScalingFactor();
+	return cursors.at(currentCursorIndex).pivot;
 }
 
 std::shared_ptr<IImage> CursorHandler::getCurrentImage()
@@ -282,7 +282,7 @@ void CursorHandler::applyCursorImage()
 		return;
 	}
 
-	cursor->setImage(getCurrentImage(), getPivotOffset());
+	cursor->setImage(getCurrentImage(), getPivotOffset() * ENGINE->screenHandler().getScalingFactor());
 	cursorImageUpdatePending = false;
 }
 
