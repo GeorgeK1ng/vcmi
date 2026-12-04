@@ -8,10 +8,13 @@ import zipfile
 
 def package_content(mod_directory: pathlib.Path) -> None:
     content_directory = mod_directory / "Content"
+    if not content_directory.is_dir():
+        content_directory = mod_directory / "content"
+
     archive_path = mod_directory / "Content.zip"
 
     if not content_directory.is_dir():
-        raise FileNotFoundError(f"Built-in mod content directory not found: {content_directory}")
+        raise FileNotFoundError(f"Built-in mod content directory not found: {mod_directory}")
 
     temporary_archive = archive_path.with_suffix(".zip.tmp")
     temporary_archive.unlink(missing_ok=True)
