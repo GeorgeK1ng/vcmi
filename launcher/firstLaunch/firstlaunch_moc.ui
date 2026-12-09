@@ -26,13 +26,7 @@ QGroupBox::title {
  subcontrol-position: top left;
  padding: 0 3px;
 }
-QGroupBox QLabel,
-QGroupBox QPushButton,
-QGroupBox QToolButton,
-QGroupBox QLineEdit,
-QGroupBox QProgressBar,
-QGroupBox QCheckBox,
-QGroupBox QRadioButton {
+QGroupBox * {
  font-weight: normal;
 }</string>
   </property>

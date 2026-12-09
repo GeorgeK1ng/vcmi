@@ -33,7 +33,7 @@
 // Create and show overlay immediately
 static ProgressOverlay* createOverlayWidget(QWidget *parent, const QString &title, bool indeterminate = true)
 {
-	auto *overlay = new ProgressOverlay(parent, 50);
+	auto *overlay = new ProgressOverlay(parent);
 	overlay->setTitle(title);
 	overlay->setIndeterminate(indeterminate);
 	overlay->show();
