@@ -198,7 +198,7 @@
                <item>
                 <widget class="QLabel" name="labelWelcomeProject">
                  <property name="text">
-                  <string>VCMI - Open Heroes 3 is a free and open-source reimplementation of the Heroes of Might and Magic III engine. It preserves the classic gameplay while adding support for Windows, macOS, Linux, Android, and iOS, along with modern resolutions, interface improvements, and an extensive mod system.</string>
+                  <string>VCMI - Open Heroes 3 is a free and open-source engine for Heroes of Might and Magic III. It preserves the classic gameplay while bringing the game to modern devices. Enjoy campaigns, scenarios and custom maps on Windows, macOS, Linux, Android and iOS with modern resolution support, interface improvements, AI opponents and extensive modding. Create your own scenarios with the included map editor. Play solo or share a device in hot-seat mode. Online multiplayer works across supported platforms. The online lobby lets players on Android join the same game as players on Windows and other supported platforms.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -218,25 +218,6 @@
                 <widget class="QLabel" name="labelWelcomeRequirements">
                  <property name="text">
                   <string>VCMI does not include the original game. You need data files from Heroes III Complete or Shadow of Death. You can import them from a GOG offline installer or an existing game installation. Heroes III HD Edition cannot be used as the required game data. If you do not have the full game available, you can install the free demo with limited content.</string>
-                 </property>
-                 <property name="wordWrap">
-                  <bool>true</bool>
-                 </property>
-                </widget>
-               </item>
-              </layout>
-             </widget>
-            </item>
-            <item>
-             <widget class="QGroupBox" name="groupBoxWelcomeSetup">
-              <property name="title">
-               <string>What will this wizard do?</string>
-              </property>
-              <layout class="QVBoxLayout" name="verticalLayoutWelcomeSetup">
-               <item>
-                <widget class="QLabel" name="labelWelcomeSetup">
-                 <property name="text">
-                  <string>The wizard will help you import and verify Heroes III data, then choose a translation and recommended mods. You can change mods and settings or import game data again later from VCMI Launcher.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -350,12 +331,31 @@
         </spacer>
        </item>
        <item>
-        <layout class="QGridLayout" name="gridLayout" columnstretch="1,0,0">
+        <widget class="QScrollArea" name="scrollAreaData">
+         <property name="frameShape">
+          <enum>QFrame::NoFrame</enum>
+         </property>
+         <property name="widgetResizable">
+          <bool>true</bool>
+         </property>
+         <widget class="QWidget" name="scrollAreaDataContents">
+          <layout class="QVBoxLayout" name="verticalLayoutDataContents">
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <layout class="QGridLayout" name="gridLayout" columnstretch="1,0,0">
          <property name="spacing">
           <number>6</number>
          </property>
          <item row="3" column="0" colspan="3">
           <widget class="QGroupBox" name="groupBoxDataCopy">
+           <property name="styleSheet">
+            <string notr="true">QGroupBox::title { font-weight: bold; }</string>
+           </property>
            <property name="title">
             <string>Existing game installation</string>
            </property>
@@ -370,8 +370,20 @@
               </property>
              </widget>
             </item>
-            <item row="0" column="1">
+            <item row="0" column="1" alignment="Qt::AlignmentFlag::AlignRight">
              <widget class="QPushButton" name="pushButtonDataCopy">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>220</width>
+                <height>0</height>
+               </size>
+              </property>
               <property name="text">
                <string>Select game folder</string>
               </property>
@@ -382,6 +394,9 @@
          </item>
          <item row="2" column="0" colspan="3">
           <widget class="QGroupBox" name="groupBoxDataGog">
+           <property name="styleSheet">
+            <string notr="true">QGroupBox::title { font-weight: bold; }</string>
+           </property>
            <property name="title">
             <string>GOG offline installer</string>
            </property>
@@ -396,8 +411,20 @@
               </property>
              </widget>
             </item>
-            <item row="0" column="1">
+            <item row="0" column="1" alignment="Qt::AlignmentFlag::AlignRight">
              <widget class="QPushButton" name="pushButtonGogInstall">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>220</width>
+                <height>0</height>
+               </size>
+              </property>
               <property name="text">
                <string>Select installer files</string>
               </property>
@@ -468,7 +495,7 @@
             <item>
              <widget class="QLabel" name="labelDataManualDescr">
               <property name="text">
-               <string>Copy the Data, Maps, and Mp3 folders to one of the VCMI data folders shown below.</string>
+               <string>Copy the Data, Maps and MP3 folders to one of the VCMI data folders shown below.</string>
               </property>
               <property name="wordWrap">
                <bool>true</bool>
@@ -519,6 +546,9 @@
          </item>
          <item row="4" column="0" colspan="3">
           <widget class="QGroupBox" name="groupBoxDataDemo">
+           <property name="styleSheet">
+            <string notr="true">QGroupBox::title { font-weight: bold; }</string>
+           </property>
            <property name="title">
             <string>Free demo</string>
            </property>
@@ -533,8 +563,20 @@
               </property>
              </widget>
             </item>
-            <item row="0" column="1">
+            <item row="0" column="1" alignment="Qt::AlignmentFlag::AlignRight">
              <widget class="QPushButton" name="pushButtonDemo">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>220</width>
+                <height>0</height>
+               </size>
+              </property>
               <property name="text">
                <string>Download the demo</string>
               </property>
@@ -552,14 +594,25 @@
             </sizepolicy>
            </property>
            <property name="text">
-            <string>Your Heroes III data files have been successfully found.</string>
+            <string>Heroes III game data is ready.</string>
            </property>
            <property name="wordWrap">
             <bool>true</bool>
            </property>
           </widget>
          </item>
-        </layout>
+            </layout>
+           </item>
+           <item>
+            <spacer name="verticalSpacerDataContents">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </widget>
        </item>
        <item>
         <spacer name="verticalSpacer_4">
@@ -683,7 +736,7 @@
               </sizepolicy>
              </property>
              <property name="text">
-              <string>Recommended mods can add translations, compatibility support, and optional improvements. You can change these selections at any time in the Mods section of VCMI Launcher.</string>
+              <string>Recommended mods provide translations and compatibility support as well as optional improvements. You can change your selections at any time in the Mods section of VCMI Launcher.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -711,7 +764,7 @@
               </font>
              </property>
              <property name="text">
-              <string>Heroes III Translation</string>
+             <string>Heroes III translation</string>
              </property>
              <property name="icon">
               <iconset>
@@ -741,7 +794,7 @@
               </sizepolicy>
              </property>
              <property name="text">
-              <string>Install a translation of Heroes III in your preferred language</string>
+              <string>Play Heroes III in your preferred language</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -900,7 +953,7 @@
                <item>
                 <widget class="QLabel" name="labelFinishLauncher">
                  <property name="text">
-                  <string>Start the game, install or remove mods, change graphics and other settings, or import game data again. You can return to these options at any time.</string>
+                  <string>Use VCMI Launcher to start the game and manage mods. You can also change graphics and other settings or import game data again at any time.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -919,7 +972,7 @@
                <item>
                 <widget class="QLabel" name="labelFinishCommunity">
                  <property name="text">
-                  <string>VCMI - Open Heroes 3 is built by an open-source community. Read the documentation, talk to other players, help improve the project, or tell us when something does not work.</string>
+                  <string>VCMI - Open Heroes 3 is built by an open-source community. Read the documentation or talk to other players if you need help. You can also help improve the project or tell us when something does not work.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -1094,7 +1147,7 @@
        <item row="1" column="0" colspan="2">
         <widget class="QLabel" name="labelMigrationDescr">
          <property name="text">
-          <string>VCMI no longer stores its data in the Documents folder, since cloud synchronization services such as OneDrive cause errors when VCMI modifies its files. Existing VCMI data was found in the old location.</string>
+          <string>VCMI no longer stores data in the Documents folder. Cloud services such as OneDrive can cause errors when synchronizing files used by VCMI. Existing VCMI data was found in the old location.</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>
@@ -1179,7 +1232,7 @@
        <item row="6" column="1" colspan="1">
         <widget class="QLabel" name="labelMigrationFreshDescr">
          <property name="text">
-          <string>Ignores old data and sets up VCMI from scratch. Old data, including saved games, remains in the Documents folder but will not be used.</string>
+          <string>Sets up VCMI from scratch without using the old data. Your existing data and saved games remain in the Documents folder.</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>

@@ -89,20 +89,12 @@ FirstLaunchView::FirstLaunchView(QWidget * parent)
 	});
 
 	Helper::enableScrollBySwiping(ui->listWidgetLanguage);
+	Helper::enableScrollBySwiping(ui->scrollAreaData);
 	Helper::enableScrollBySwiping(ui->scrollAreaPresetMods);
 
 #ifdef VCMI_MOBILE
 	// This directory is not accessible to players without rooting of their device
 	ui->lineEditDataSystem->hide();
-
-	// Keep actions easy to reach on narrow touch screens without changing the wizard size.
-	ui->gridLayoutDataGog->addWidget(ui->pushButtonGogInstall, 1, 0, 1, 2);
-	ui->gridLayoutDataGog->addWidget(ui->progressBarGog, 2, 0, 1, 2);
-	ui->gridLayoutDataCopy->addWidget(ui->pushButtonDataCopy, 1, 0, 1, 2);
-	ui->gridLayoutDataDemo->addWidget(ui->pushButtonDemo, 1, 0, 1, 2);
-	ui->pushButtonGogInstall->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-	ui->pushButtonDataCopy->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-	ui->pushButtonDemo->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 #endif
 
 #ifndef ENABLE_INNOEXTRACT
@@ -187,7 +179,7 @@ void FirstLaunchView::on_pushButtonGogInstall_clicked()
 
 void FirstLaunchView::on_pushButtonDemo_clicked()
 {
-	demoOverlay = createOverlay(tr("Downloading Heroes III Demo..."), false);
+	demoOverlay = createOverlay(tr("Downloading Heroes III demo..."), false);
 	demoOverlay->setRange(100);
 	demoOverlay->setValue(0);
 
@@ -251,7 +243,7 @@ void FirstLaunchView::activateTabHeroesData(bool autoAdvance)
 	QString installPath = getHeroesInstallDir();
 	if(!installPath.isEmpty())
 	{
-		auto reply = QMessageBox::question(this, tr("Heroes III installation found!"), tr("Copy data to VCMI folder?"), QMessageBox::Yes | QMessageBox::No);
+		auto reply = QMessageBox::question(this, tr("Heroes III installation found"), tr("Copy the game data to the VCMI folder?"), QMessageBox::Yes | QMessageBox::No);
 		if(reply == QMessageBox::Yes)
 			copyHeroesData(installPath, false);
 	}
@@ -292,7 +284,7 @@ void FirstLaunchView::dataMigrationUpdate()
 		{
 			const auto required = dataMigration->bytesToCopy();
 			if(required > dataMigration->availableSpace())
-				copyBlocker = tr("Not available: not enough free space, %1 required.").arg(QLocale().formattedDataSize(required));
+				copyBlocker = tr("Not available: %1 of free space is required.").arg(QLocale().formattedDataSize(required));
 		}
 
 		showBlocker(ui->pushButtonMigrationMove, ui->labelMigrationMoveDescr, tr("Recommended. Moves all data to the new location instantly."), dataMigrationBlockerText(dataMigration->moveBlocker()));
@@ -314,7 +306,7 @@ QString FirstLaunchView::dataMigrationBlockerText(DataMigration::Blocker blocker
 	switch(blocker)
 	{
 		case DataMigration::Blocker::LEGACY_UNAVAILABLE:
-			return tr("Not available: old location is a link to a folder that can not be accessed. Connect the drive with this folder and restart the launcher.");
+			return tr("Not available: the old location links to a folder that cannot be accessed. Connect the drive containing this folder and restart the launcher.");
 		case DataMigration::Blocker::DIFFERENT_VOLUME:
 			return tr("Not available: old and new locations are on different drives.");
 		case DataMigration::Blocker::TARGET_NOT_EMPTY:
@@ -548,7 +540,7 @@ QString FirstLaunchView::checkFileMagic(const QString &filename, const QString &
 
 #if defined(VCMI_MOBILE)
 	if(!realFilename.endsWith(ext, Qt::CaseInsensitive))
-		return tr("You need to select a %1 file!", "param is file extension").arg(ext);
+		return tr("Select a %1 file.", "param is file extension").arg(ext);
 #endif
 
 	if(realFilename.endsWith(".exe", Qt::CaseInsensitive))
@@ -556,7 +548,7 @@ QString FirstLaunchView::checkFileMagic(const QString &filename, const QString &
 		if(fileSize > 1500000) // 1.5MB
 		{
 			logGlobal->info("Unknown installer selected: %s", filename.toStdString());
-			return tr("Unknown installer selected.\nYou need to select the offline GOG installer.");
+			return tr("The selected file is not a supported installer.\nSelect the offline GOG installer.");
 		}
 
 		const QByteArray data = file.peek(fileSize);
@@ -568,13 +560,13 @@ QString FirstLaunchView::checkFileMagic(const QString &filename, const QString &
 		if(data.contains(magicId))
 		{
 			logGlobal->info("GOG Galaxy detected! Aborting...");
-			return tr("You selected a GOG Galaxy installer. This file does not contain the game. Please download the offline backup game installer instead.");
+			return tr("The selected file is a GOG Galaxy installer and does not contain the game. Download the offline backup installer instead.");
 		}
 	}
 
 	const QByteArray magicFile = file.peek(magic.length());
 	if(!magicFile.startsWith(magic))
-		return tr("You need to select a %1 file!", "param is file extension").arg(filter);
+		return tr("Select a %1 file.", "param is file extension").arg(filter);
 
 	return {};
 }
@@ -653,7 +645,7 @@ bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* over
 	const QStringList items = Helper::findFilesForCopy(path);
 	if(items.isEmpty())
 	{
-		QMessageBox::critical(this, tr("Heroes III data not found!"), tr("Failed to detect valid Heroes III data in chosen directory.\nPlease select the directory with installed Heroes III data."));
+		QMessageBox::critical(this, tr("Heroes III data not found"), tr("No valid Heroes III data was found in the selected folder.\nSelect the folder containing your Heroes III installation."));
 		return false;
 	}
 
@@ -686,18 +678,18 @@ bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* over
 		if(anySOD) return {};
 
 		if(!anyLOD)
-			return tr("Failed to detect valid Heroes III data in chosen directory.\nPlease select the directory with installed Heroes III data.");
+			return tr("No valid Heroes III data was found in the selected folder.\nSelect the folder containing your Heroes III installation.");
 
 		if(anyHD)
-			return tr("Heroes III: HD Edition files are not supported by VCMI.\nPlease select the directory with Heroes III: Complete Edition or Heroes III: Shadow of Death.");
+			return tr("Heroes III HD Edition files are not supported by VCMI.\nSelect the folder containing Heroes III Complete or Shadow of Death.");
 
-		return tr("Unknown or unsupported Heroes III version found.\nPlease select the directory with Heroes III: Complete Edition or Heroes III: Shadow of Death.");
+		return tr("An unknown or unsupported version of Heroes III was found.\nSelect the folder containing Heroes III Complete or Shadow of Death.");
 	};
 
 	const QString err = validate(items);
 	if(!err.isEmpty())
 	{
-		QMessageBox::critical(this, tr("Heroes III data not found!"), err);
+		QMessageBox::critical(this, tr("Heroes III data not found"), err);
 		return false;
 	}
 
@@ -867,15 +859,15 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 			if(!errorText.isEmpty())
 			{
 				logGlobal->error("GOG installer extraction failure! Reason: %s", errorText.toStdString());
-				MessageBoxCustom::critical(this, tr("Extracting error!"), errorText, QMessageBox::Ok, QMessageBox::Ok);
+				MessageBoxCustom::critical(this, tr("Failed to extract installer"), errorText, QMessageBox::Ok, QMessageBox::Ok);
 				if(!hashError.isEmpty())
 				{
 					logGlobal->error("Hash error: %s", hashError.toStdString());
-					MessageBoxCustom::critical(this, tr("Hash error!"), hashError, QMessageBox::Ok, QMessageBox::Ok);
+					MessageBoxCustom::critical(this, tr("Failed to verify files"), hashError, QMessageBox::Ok, QMessageBox::Ok);
 				}
 			}
 			else
-				MessageBoxCustom::critical(this, tr("No Heroes III data!"), tr("Selected files do not contain Heroes III data!"), QMessageBox::Ok, QMessageBox::Ok);
+				MessageBoxCustom::critical(this, tr("Heroes III data not found"), tr("The selected files do not contain Heroes III data."), QMessageBox::Ok, QMessageBox::Ok);
 			tempDir.removeRecursively();
 			return;
 		}
@@ -927,7 +919,7 @@ void FirstLaunchView::loadModPresets()
 		{
 			"vcmi-extras",
 			QT_TRANSLATE_NOOP("FirstLaunchView", "VCMI Extras"),
-			QT_TRANSLATE_NOOP("FirstLaunchView", "Adds interface and gameplay improvements such as a better interface for random maps, revisit and search buttons for the adventure map, quick exchange for heroes, bonus and immunity icons, and actions in battle"),
+			QT_TRANSLATE_NOOP("FirstLaunchView", "Adds interface and gameplay improvements. These include a better random map interface, revisit and search buttons on the adventure map, quick hero exchange, bonus and immunity icons and additional battle actions"),
 			true
 		},
 		{
@@ -943,12 +935,12 @@ void FirstLaunchView::loadModPresets()
 		{
 			"tides-of-war",
 			QT_TRANSLATE_NOOP("FirstLaunchView", "Tides of War"),
-			QT_TRANSLATE_NOOP("FirstLaunchView", "A feature-rich expansion that expands gameplay with one alternative unit for each of the 9 standard towns, plus new neutral creatures, creature banks, skills and spells")
+			QT_TRANSLATE_NOOP("FirstLaunchView", "Adds an alternative unit to each of the nine standard towns along with new neutral creatures, creature banks, skills and spells")
 		},
 		{
 			"fallen-of-the-depth",
 			QT_TRANSLATE_NOOP("FirstLaunchView", "Fallen of the Depth"),
-			QT_TRANSLATE_NOOP("FirstLaunchView", "Descend into the underground realm and uncover Casemate - a new faction where mushrooms, stone and rune magic thrive in the dark, created for VCMI")
+			QT_TRANSLATE_NOOP("FirstLaunchView", "Descend into the underground realm and discover Casemate. This VCMI faction uses mushrooms, stone and rune magic to thrive in the dark")
 		},
 		{
 			"tears-of-ashan",
