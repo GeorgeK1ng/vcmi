@@ -82,6 +82,11 @@ FirstLaunchView::FirstLaunchView(QWidget * parent)
 
 	ui->lineEditDataSystem->setText(pathToQString(boost::filesystem::absolute(VCMIDirs::get().dataPaths().front())));
 	ui->lineEditDataUser->setText(pathToQString(boost::filesystem::absolute(VCMIDirs::get().userDataPath())));
+	connect(ui->toolButtonDataAdvanced, &QToolButton::toggled, this, [this](bool expanded)
+	{
+		ui->frameDataAdvanced->setVisible(expanded);
+		ui->toolButtonDataAdvanced->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
+	});
 
 	Helper::enableScrollBySwiping(ui->listWidgetLanguage);
 	Helper::enableScrollBySwiping(ui->scrollAreaPresetMods);
@@ -89,12 +94,19 @@ FirstLaunchView::FirstLaunchView(QWidget * parent)
 #ifdef VCMI_MOBILE
 	// This directory is not accessible to players without rooting of their device
 	ui->lineEditDataSystem->hide();
+
+	// Keep actions easy to reach on narrow touch screens without changing the wizard size.
+	ui->gridLayoutDataGog->addWidget(ui->pushButtonGogInstall, 1, 0, 1, 2);
+	ui->gridLayoutDataGog->addWidget(ui->progressBarGog, 2, 0, 1, 2);
+	ui->gridLayoutDataCopy->addWidget(ui->pushButtonDataCopy, 1, 0, 1, 2);
+	ui->gridLayoutDataDemo->addWidget(ui->pushButtonDemo, 1, 0, 1, 2);
+	ui->pushButtonGogInstall->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+	ui->pushButtonDataCopy->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+	ui->pushButtonDemo->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 #endif
 
 #ifndef ENABLE_INNOEXTRACT
-	ui->pushButtonGogInstall->hide();
-	ui->labelDataGogTitle->hide();
-	ui->labelDataGogDescr->hide();
+	ui->groupBoxDataGog->hide();
 #endif
 }
 
@@ -394,58 +406,41 @@ bool FirstLaunchView::heroesDataUpdate(bool checkDemo)
 
 void FirstLaunchView::heroesDataMissing()
 {
-	QPalette newPalette = palette();
-	newPalette.setColor(QPalette::Base, QColor(200, 50, 50));
-	ui->lineEditDataSystem->setPalette(newPalette);
-	ui->lineEditDataUser->setPalette(newPalette);
+	ui->lineEditDataSystem->setPalette(palette());
+	ui->lineEditDataUser->setPalette(palette());
 
-	ui->labelDataManualTitle->setVisible(true);
-	ui->labelDataManualDescr->setVisible(true);
-	ui->pushButtonDataSearch->setVisible(true);
+	ui->toolButtonDataAdvanced->setVisible(true);
+	ui->frameDataAdvanced->setVisible(ui->toolButtonDataAdvanced->isChecked());
 
 	const bool canUseDataCopy = Helper::canUseFolderPicker();
 
-	ui->labelDataCopyTitle->setVisible(canUseDataCopy);
-	ui->labelDataCopyDescr->setVisible(canUseDataCopy);
-	ui->pushButtonDataCopy->setVisible(canUseDataCopy);
+	ui->groupBoxDataCopy->setVisible(canUseDataCopy);
 
 #ifdef ENABLE_INNOEXTRACT
-	ui->pushButtonGogInstall->setVisible(true);
-	ui->labelDataGogTitle->setVisible(true);
-	ui->labelDataGogDescr->setVisible(true);
+	ui->groupBoxDataGog->setVisible(true);
 #endif
 
 	ui->labelDataFound->setVisible(false);
 	ui->pushButtonDataNext->setEnabled(false);
-	ui->labelDataDemoDescr->setVisible(true);
-	ui->pushButtonDemo->setVisible(true);
+	ui->groupBoxDataDemo->setVisible(true);
 }
 
 void FirstLaunchView::heroesDataDetected()
 {
-	QPalette newPalette = palette();
-	newPalette.setColor(QPalette::Base, QColor(50, 200, 50));
-	ui->lineEditDataSystem->setPalette(newPalette);
-	ui->lineEditDataUser->setPalette(newPalette);
+	ui->lineEditDataSystem->setPalette(palette());
+	ui->lineEditDataUser->setPalette(palette());
 
-	ui->pushButtonDataSearch->setVisible(false);
-	ui->pushButtonDataCopy->setVisible(false);
-
-	ui->labelDataManualTitle->setVisible(false);
-	ui->labelDataManualDescr->setVisible(false);
-	ui->labelDataCopyTitle->setVisible(false);
-	ui->labelDataCopyDescr->setVisible(false);
+	ui->toolButtonDataAdvanced->setVisible(false);
+	ui->frameDataAdvanced->setVisible(false);
+	ui->groupBoxDataCopy->setVisible(false);
 
 #ifdef ENABLE_INNOEXTRACT
-	ui->pushButtonGogInstall->setVisible(false);
-	ui->labelDataGogTitle->setVisible(false);
-	ui->labelDataGogDescr->setVisible(false);
+	ui->groupBoxDataGog->setVisible(false);
 #endif
 
 	ui->labelDataFound->setVisible(true);
 	ui->pushButtonDataNext->setEnabled(true);
-	ui->labelDataDemoDescr->setVisible(false);
-	ui->pushButtonDemo->setVisible(false);
+	ui->groupBoxDataDemo->setVisible(false);
 	demoDataActive = CModListView::isDemoDataPresent();
 
 	CGeneralTextHandler::detectInstallParameters();
@@ -953,7 +948,7 @@ void FirstLaunchView::loadModPresets()
 		{
 			"fallen-of-the-depth",
 			QT_TRANSLATE_NOOP("FirstLaunchView", "Fallen of the Depth"),
-			QT_TRANSLATE_NOOP("FirstLaunchView", "Descend into the underground realm and uncover Casemate — a new faction where mushrooms, stone and rune magic thrive in the dark, created for VCMI")
+			QT_TRANSLATE_NOOP("FirstLaunchView", "Descend into the underground realm and uncover Casemate - a new faction where mushrooms, stone and rune magic thrive in the dark, created for VCMI")
 		},
 		{
 			"tears-of-ashan",
