@@ -18,14 +18,22 @@
  background-color: palette(base);
  border: 1px solid palette(midlight);
  border-radius: 3px;
+ font-weight: bold;
  margin-top: 1.2em;
 }
 QGroupBox::title {
  subcontrol-origin: margin;
  subcontrol-position: top left;
- left: 8px;
- padding: 0 4px;
- font-weight: bold;
+ padding: 0 3px;
+}
+QGroupBox QLabel,
+QGroupBox QPushButton,
+QGroupBox QToolButton,
+QGroupBox QLineEdit,
+QGroupBox QProgressBar,
+QGroupBox QCheckBox,
+QGroupBox QRadioButton {
+ font-weight: normal;
 }</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
@@ -169,7 +177,7 @@ QGroupBox::title {
         </spacer>
        </item>
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayoutWelcomeContent">
+        <layout class="QHBoxLayout" name="horizontalLayoutWelcomeContent" stretch="1,8,1">
          <item>
           <spacer name="horizontalSpacerWelcomeLeft">
            <property name="orientation">
@@ -911,7 +919,7 @@ QGroupBox::title {
         </spacer>
        </item>
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayoutFinishContent">
+        <layout class="QHBoxLayout" name="horizontalLayoutFinishContent" stretch="1,8,1">
          <item>
           <spacer name="horizontalSpacerFinishLeft">
            <property name="orientation">
@@ -989,6 +997,12 @@ QGroupBox::title {
               <property name="title">
                <string>Need help or want to get involved?</string>
               </property>
+              <property name="styleSheet">
+               <string notr="true">QPushButton {
+ text-align: left;
+ padding-left: 8px;
+}</string>
+              </property>
               <layout class="QVBoxLayout" name="verticalLayoutFinishCommunity">
                <item>
                 <widget class="QLabel" name="labelFinishCommunity">
@@ -1011,7 +1025,7 @@ QGroupBox::title {
                     </size>
                    </property>
                    <property name="text">
-                    <string>Read help and documentation</string>
+                    <string>Help and documentation</string>
                    </property>
                    <property name="icon">
                     <iconset>
@@ -1034,7 +1048,7 @@ QGroupBox::title {
                     </size>
                    </property>
                    <property name="text">
-                    <string>Join the community on Discord</string>
+                    <string>Join us on Discord</string>
                    </property>
                    <property name="icon">
                     <iconset>
@@ -1057,7 +1071,7 @@ QGroupBox::title {
                     </size>
                    </property>
                    <property name="text">
-                    <string>View the project on GitHub</string>
+                    <string>VCMI on GitHub</string>
                    </property>
                    <property name="icon">
                     <iconset>
@@ -1080,7 +1094,7 @@ QGroupBox::title {
                     </size>
                    </property>
                    <property name="text">
-                    <string>Report a problem</string>
+                    <string>Report a bug</string>
                    </property>
                    <property name="icon">
                     <iconset>
