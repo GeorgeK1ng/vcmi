@@ -218,7 +218,7 @@ QGroupBox * {
                   <enum>Qt::RichText</enum>
                  </property>
                  <property name="text">
-                  <string>VCMI - Open Heroes 3 is a free and open-source engine for Heroes of Might and Magic III. The name VCMI stands for &lt;b&gt;V&lt;/b&gt;inyar &lt;b&gt;C&lt;/b&gt;allor &lt;b&gt;M&lt;/b&gt;eletyo ar &lt;b&gt;I&lt;/b&gt;ngoleo, meaning New Heroes of Might and Magic. It preserves the classic gameplay while bringing the game to modern devices. Enjoy campaigns, scenarios and custom maps on Windows, macOS, Linux, Android and iOS with modern resolution support, interface improvements, AI opponents and extensive modding. Create your own scenarios with the included map editor. Play solo or share a device in hot-seat mode. Online multiplayer works across supported platforms. The online lobby lets players on Android join the same game as players on Windows and other supported platforms.</string>
+                  <string>VCMI - Open Heroes 3 is a free and open-source engine for Heroes of Might and Magic III. The name VCMI stands for &lt;b&gt;V&lt;/b&gt;inyar &lt;b&gt;C&lt;/b&gt;allor &lt;b&gt;M&lt;/b&gt;eletyo ar &lt;b&gt;I&lt;/b&gt;ngoleo, meaning New Heroes of Might and Magic. It preserves the classic gameplay while bringing the game to modern devices. Enjoy campaigns, scenarios and custom maps on Windows, macOS, Linux, Android and iOS with modern resolution support, interface improvements, AI opponents and extensive modding. Create your own scenarios with the included map editor. Play solo or share a device in hot-seat mode. Online multiplayer works across supported platforms.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -707,6 +707,7 @@ QGroupBox * {
         <widget class="QLabel" name="labelPresetTitle">
          <property name="font">
           <font>
+           <pointsize>16</pointsize>
            <weight>75</weight>
            <bold>true</bold>
           </font>
@@ -720,14 +721,30 @@ QGroupBox * {
         </widget>
        </item>
        <item>
+        <widget class="QLabel" name="labelPresetDescription">
+         <property name="text">
+          <string>Recommended mods provide translations and compatibility support as well as optional improvements. You can change your selections at any time in the Mods section of VCMI Launcher.</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
         <spacer name="verticalSpacer_5">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
          </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Fixed</enum>
+         </property>
          <property name="sizeHint" stdset="0">
           <size>
            <width>20</width>
-           <height>40</height>
+           <height>12</height>
           </size>
          </property>
         </spacer>
@@ -750,22 +767,6 @@ QGroupBox * {
            </rect>
           </property>
           <layout class="QGridLayout" name="gridLayoutModsPreset" columnstretch="1,0">
-           <item row="0" column="0" colspan="2">
-            <widget class="QLabel" name="labelPresetDescription">
-             <property name="sizePolicy">
-              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-               <horstretch>100</horstretch>
-               <verstretch>0</verstretch>
-              </sizepolicy>
-             </property>
-             <property name="text">
-              <string>Recommended mods provide translations and compatibility support as well as optional improvements. You can change your selections at any time in the Mods section of VCMI Launcher.</string>
-             </property>
-             <property name="wordWrap">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
            <item row="1" column="0">
             <widget class="QToolButton" name="buttonPresetLanguage">
              <property name="sizePolicy">
