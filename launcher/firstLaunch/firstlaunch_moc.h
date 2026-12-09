@@ -28,6 +28,7 @@ class FirstLaunchView : public QWidget, public IDemoInstallerCallback
 	std::unique_ptr<DemoInstaller> demo;
 	ProgressOverlay * demoOverlay = nullptr;
 	bool demoDataActive = false;
+	bool modPresetAvailable = false;
 
 	// IDemoInstallerCallback
 	void onInstallFinished() override;
@@ -37,11 +38,12 @@ class FirstLaunchView : public QWidget, public IDemoInstallerCallback
 	void changeEvent(QEvent *event) override;
 	CModListView * getModView();
 
-	void setSetupProgress(int progress);
 	void activateTabLanguage();
+	void activateTabWelcome();
 	void activateTabDataMigration();
-	void activateTabHeroesData();
+	void activateTabHeroesData(bool autoAdvance = true);
 	void activateTabModPreset();
+	void activateTabFinish();
 	void exitSetup(bool goToMods);
 	
 	// Tab Language
@@ -109,12 +111,10 @@ public slots:
 
 private slots:
 
-	void on_buttonTabLanguage_clicked();
-	void on_buttonTabDataMigration_clicked();
-	void on_buttonTabHeroesData_clicked();
-	void on_buttonTabModPreset_clicked();
 	void on_listWidgetLanguage_currentRowChanged(int currentRow);
 	void on_pushButtonLanguageNext_clicked();
+	void on_pushButtonWelcomeBack_clicked();
+	void on_pushButtonWelcomeNext_clicked();
 	void on_pushButtonMigrationMove_clicked();
 	void on_pushButtonMigrationCopy_clicked();
 	void on_pushButtonMigrationFresh_clicked();
@@ -133,10 +133,14 @@ private slots:
 	void on_pushButtonPresetBack_clicked();
 
 	void on_pushButtonPresetNext_clicked();
+	void on_pushButtonFinishBack_clicked();
+	void on_pushButtonFinish_clicked();
 
 	void on_pushButtonDiscord_clicked();
 
 	void on_pushButtonGithub_clicked();
+	void on_pushButtonDocumentation_clicked();
+	void on_pushButtonBugreport_clicked();
 
 private:
 	std::unique_ptr<Ui::FirstLaunchView> ui;

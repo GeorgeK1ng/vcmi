@@ -15,116 +15,12 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout">
-     <item>
-      <widget class="QToolButton" name="buttonTabLanguage">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="text">
-        <string>Language</string>
-       </property>
-       <property name="checkable">
-        <bool>true</bool>
-       </property>
-       <property name="checked">
-        <bool>true</bool>
-       </property>
-       <property name="toolButtonStyle">
-        <enum>Qt::ToolButtonTextOnly</enum>
-       </property>
-       <property name="autoRaise">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QToolButton" name="buttonTabDataMigration">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="text">
-        <string>Data Migration</string>
-       </property>
-       <property name="checkable">
-        <bool>true</bool>
-       </property>
-       <property name="checked">
-        <bool>true</bool>
-       </property>
-       <property name="toolButtonStyle">
-        <enum>Qt::ToolButtonTextOnly</enum>
-       </property>
-       <property name="autoRaise">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QToolButton" name="buttonTabHeroesData">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="text">
-        <string>Heroes III Data</string>
-       </property>
-       <property name="checkable">
-        <bool>true</bool>
-       </property>
-       <property name="checked">
-        <bool>true</bool>
-       </property>
-       <property name="toolButtonStyle">
-        <enum>Qt::ToolButtonTextOnly</enum>
-       </property>
-       <property name="autoRaise">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QToolButton" name="buttonTabModPreset">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="text">
-        <string>Mods Preset</string>
-       </property>
-       <property name="checkable">
-        <bool>true</bool>
-       </property>
-       <property name="checked">
-        <bool>true</bool>
-       </property>
-       <property name="toolButtonStyle">
-        <enum>Qt::ToolButtonTextOnly</enum>
-       </property>
-       <property name="autoRaise">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-    </layout>
-   </item>
-   <item>
     <widget class="QStackedWidget" name="installerTabs">
      <property name="currentIndex">
-      <number>1</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="pageLanguageSelect">
-      <layout class="QGridLayout" name="gridLayout_3">
+      <layout class="QVBoxLayout" name="verticalLayoutLanguage">
        <property name="leftMargin">
         <number>0</number>
        </property>
@@ -137,10 +33,7 @@
        <property name="bottomMargin">
         <number>0</number>
        </property>
-       <property name="horizontalSpacing">
-        <number>6</number>
-       </property>
-       <item row="0" column="0">
+       <item>
         <widget class="QLabel" name="labelLanguageTitle">
          <property name="font">
           <font>
@@ -156,68 +49,43 @@
          </property>
         </widget>
        </item>
-       <item row="1" column="0" rowspan="4">
-        <widget class="QListWidget" name="listWidgetLanguage">
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayoutLanguageContent">
          <property name="spacing">
-          <number>5</number>
+          <number>24</number>
          </property>
-        </widget>
-       </item>
-       <item row="2" column="1">
-        <spacer name="verticalSpacer">
-         <property name="orientation">
-          <enum>Qt::Vertical</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>8</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item row="3" column="1" colspan="2">
-        <layout class="QGridLayout" name="gridLayout_5">
-         <item row="2" column="0">
-          <widget class="QPushButton" name="pushButtonGithub">
-           <property name="text">
-            <string>VCMI on Github</string>
+         <item>
+          <widget class="QLabel" name="labelLanguageLogo">
+           <property name="minimumSize">
+            <size>
+             <width>160</width>
+             <height>160</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>240</width>
+             <height>240</height>
+            </size>
+           </property>
+           <property name="pixmap">
+            <pixmap resource="../resources.qrc">:/icons/vcmi-logo.png</pixmap>
+           </property>
+           <property name="scaledContents">
+            <bool>true</bool>
            </property>
           </widget>
          </item>
-         <item row="1" column="0">
-          <widget class="QPushButton" name="pushButtonDiscord">
-           <property name="text">
-            <string>VCMI on Discord</string>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="0" colspan="2">
-          <widget class="QLabel" name="labelLanguageSocial">
-           <property name="text">
-            <string>Have a question? Found a bug? Want to help? Join us!</string>
+         <item>
+          <widget class="QListWidget" name="listWidgetLanguage">
+           <property name="spacing">
+            <number>5</number>
            </property>
           </widget>
          </item>
         </layout>
        </item>
-       <item row="1" column="1" colspan="2">
-        <widget class="QLabel" name="labelLanguageWelcome">
-         <property name="text">
-          <string>Thank you for installing VCMI!
-
-Before you can start playing, there are a few more steps to complete.
-
-Please remember that to use VCMI, you must own the original data files for Heroes® of Might and Magic® III: Complete or The Shadow of Death.
-
-Heroes® of Might and Magic® III HD is currently not supported!</string>
-         </property>
-         <property name="wordWrap">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item row="4" column="1" colspan="2">
+       <item>
         <layout class="QHBoxLayout" name="horizontalLayout_2">
          <property name="spacing">
           <number>6</number>
@@ -245,9 +113,87 @@ Heroes® of Might and Magic® III HD is currently not supported!</string>
         </layout>
        </item>
       </layout>
-      <zorder>labelLanguageWelcome</zorder>
-      <zorder>labelLanguageTitle</zorder>
-      <zorder>listWidgetLanguage</zorder>
+     </widget>
+     <widget class="QWidget" name="pageWelcome">
+      <layout class="QVBoxLayout" name="verticalLayoutWelcome">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="labelWelcomeTitle">
+         <property name="font">
+          <font>
+           <weight>75</weight>
+           <bold>true</bold>
+          </font>
+         </property>
+         <property name="text">
+          <string>Welcome to VCMI</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelLanguageWelcome">
+         <property name="text">
+          <string>VCMI is a free and open-source engine for Heroes of Might and Magic III. It brings the classic game to modern systems with cross-platform support, higher resolutions, and extensive modding capabilities.
+
+VCMI does not include the original game. To play, you need data files from Heroes III Complete or Shadow of Death. Heroes III HD Edition is not supported.
+
+This wizard will help you import the required game data and choose optional recommended mods.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacerWelcome">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayoutWelcomeNavigation">
+         <item>
+          <widget class="QPushButton" name="pushButtonWelcomeBack">
+           <property name="text">
+            <string>Back</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacerWelcomeNavigation">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushButtonWelcomeNext">
+           <property name="text">
+            <string>Next</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
      </widget>
      <widget class="QWidget" name="pageDataFiles">
       <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -275,7 +221,7 @@ Heroes® of Might and Magic® III HD is currently not supported!</string>
           </font>
          </property>
          <property name="text">
-          <string>Locate Heroes III data files</string>
+          <string>Import Heroes III game data</string>
          </property>
          <property name="alignment">
           <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -327,7 +273,7 @@ Heroes® of Might and Magic® III HD is currently not supported!</string>
             </font>
            </property>
            <property name="text">
-            <string>Use offline installer from gog.com</string>
+            <string>Import from a GOG offline installer</string>
            </property>
           </widget>
          </item>
@@ -340,7 +286,7 @@ Heroes® of Might and Magic® III HD is currently not supported!</string>
             </sizepolicy>
            </property>
            <property name="text">
-            <string>You can manually copy Maps, Data, and Mp3 folders from the original game directory to the VCMI data directory shown below</string>
+            <string>Advanced users can copy the Data, Maps, and Mp3 folders manually to the VCMI data directory shown below, then select Search again.</string>
            </property>
            <property name="alignment">
             <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
@@ -359,7 +305,7 @@ Heroes® of Might and Magic® III HD is currently not supported!</string>
             </sizepolicy>
            </property>
            <property name="text">
-            <string>Install gog.com files</string>
+            <string>Select installer files</string>
            </property>
           </widget>
          </item>
@@ -377,7 +323,7 @@ Heroes® of Might and Magic® III HD is currently not supported!</string>
             </font>
            </property>
            <property name="text">
-            <string>Manual Installation</string>
+            <string>Manual import</string>
            </property>
           </widget>
          </item>
@@ -447,7 +393,7 @@ Heroes® of Might and Magic® III HD is currently not supported!</string>
             </sizepolicy>
            </property>
            <property name="text">
-            <string>If you already have Heroes III files on your device, you can select this directory and VCMI will copy the existing data automatically.</string>
+            <string>Select an existing Heroes III Complete or Shadow of Death installation. VCMI will copy the required files automatically.</string>
            </property>
            <property name="alignment">
             <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
@@ -491,7 +437,7 @@ Heroes® of Might and Magic® III HD is currently not supported!</string>
             </font>
            </property>
            <property name="text">
-            <string>Copy existing files</string>
+            <string>Import from an existing installation</string>
            </property>
           </widget>
          </item>
@@ -504,7 +450,7 @@ Heroes® of Might and Magic® III HD is currently not supported!</string>
             </sizepolicy>
            </property>
            <property name="text">
-            <string>No Heroes III data? Download the free demo to try VCMI</string>
+            <string>Don't have the full game available? Download the free demo to try VCMI with limited content.</string>
            </property>
            <property name="wordWrap">
             <bool>true</bool>
@@ -565,8 +511,7 @@ Heroes® of Might and Magic® III HD is currently not supported!</string>
             </sizepolicy>
            </property>
            <property name="text">
-            <string>If you own Heroes III on gog.com, you can download a backup offline installer from gog.com. VCMI will then import Heroes III data using the offline installer. 
-Offline installer consists of two files: &quot;.exe&quot; and &quot;.bin&quot; - you must download both.</string>
+            <string>Download the offline backup installer for Heroes III Complete from GOG.com. Select both installer files—the .exe and its matching .bin file—and VCMI will import the game data automatically.</string>
            </property>
            <property name="textFormat">
             <enum>Qt::PlainText</enum>
@@ -600,6 +545,13 @@ Offline installer consists of two files: &quot;.exe&quot; and &quot;.bin&quot; -
           <number>6</number>
          </property>
          <item>
+          <widget class="QPushButton" name="pushButtonDataBack">
+           <property name="text">
+            <string>Back</string>
+           </property>
+          </widget>
+         </item>
+         <item>
           <spacer name="horizontalSpacer_4">
            <property name="orientation">
             <enum>Qt::Horizontal</enum>
@@ -614,13 +566,6 @@ Offline installer consists of two files: &quot;.exe&quot; and &quot;.bin&quot; -
             </size>
            </property>
           </spacer>
-         </item>
-         <item>
-          <widget class="QPushButton" name="pushButtonDataBack">
-           <property name="text">
-            <string>Back</string>
-           </property>
-          </widget>
          </item>
          <item>
           <widget class="QPushButton" name="pushButtonDataNext">
@@ -656,7 +601,7 @@ Offline installer consists of two files: &quot;.exe&quot; and &quot;.bin&quot; -
           </font>
          </property>
          <property name="text">
-          <string>Install recommended VCMI Mods</string>
+          <string>Choose recommended mods</string>
          </property>
          <property name="alignment">
           <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -703,7 +648,7 @@ Offline installer consists of two files: &quot;.exe&quot; and &quot;.bin&quot; -
               </sizepolicy>
              </property>
              <property name="text">
-              <string>Optionally, you can install additional mods either now, or at any point later, using the VCMI Launcher</string>
+              <string>Recommended mods can add translations, compatibility support, and optional improvements. You can change these selections at any time in the Mods section of VCMI Launcher.</string>
              </property>
              <property name="wordWrap">
               <bool>true</bool>
@@ -788,6 +733,13 @@ Offline installer consists of two files: &quot;.exe&quot; and &quot;.bin&quot; -
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_3">
          <item>
+          <widget class="QPushButton" name="pushButtonPresetBack">
+           <property name="text">
+            <string>Back</string>
+           </property>
+          </widget>
+         </item>
+         <item>
           <spacer name="horizontalSpacer_3">
            <property name="orientation">
             <enum>Qt::Horizontal</enum>
@@ -801,14 +753,142 @@ Offline installer consists of two files: &quot;.exe&quot; and &quot;.bin&quot; -
           </spacer>
          </item>
          <item>
-          <widget class="QPushButton" name="pushButtonPresetBack">
+          <widget class="QPushButton" name="pushButtonPresetNext">
+           <property name="text">
+            <string>Next</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="pageFinish">
+      <layout class="QVBoxLayout" name="verticalLayoutFinish">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="labelFinishTitle">
+         <property name="font">
+          <font>
+           <weight>75</weight>
+           <bold>true</bold>
+          </font>
+         </property>
+         <property name="text">
+          <string>Ready to use VCMI</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacerFinishTop">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelFinishDescription">
+         <property name="text">
+          <string>Setup is complete. Select Finish to apply your choices and open VCMI Launcher.
+
+From the launcher you can start the game, manage mods, change settings, and import game data again later. VCMI is developed by an open-source community—documentation and help are always available if you need them.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacerFinishLinks">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelFinishCommunity">
+         <property name="text">
+          <string>Need help, want to contribute, or found a problem?</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QGridLayout" name="gridLayoutFinishLinks" columnstretch="1,1">
+         <item row="0" column="0">
+          <widget class="QPushButton" name="pushButtonDocumentation">
+           <property name="text">
+            <string>Help and documentation</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QPushButton" name="pushButtonDiscord">
+           <property name="text">
+            <string>Join the VCMI community</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="0">
+          <widget class="QPushButton" name="pushButtonGithub">
+           <property name="text">
+            <string>VCMI on GitHub</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QPushButton" name="pushButtonBugreport">
+           <property name="text">
+            <string>Report a bug</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <spacer name="verticalSpacerFinishBottom">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayoutFinishNavigation">
+         <item>
+          <widget class="QPushButton" name="pushButtonFinishBack">
            <property name="text">
             <string>Back</string>
            </property>
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="pushButtonPresetNext">
+          <spacer name="horizontalSpacerFinishNavigation">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushButtonFinish">
            <property name="text">
             <string>Finish</string>
            </property>

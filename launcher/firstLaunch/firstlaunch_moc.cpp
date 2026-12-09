@@ -57,10 +57,6 @@ FirstLaunchView::FirstLaunchView(QWidget * parent)
 {
 	ui->setupUi(this);
 
-	auto * tabButtons = new QButtonGroup(this);
-	for(auto * button : {ui->buttonTabLanguage, ui->buttonTabDataMigration, ui->buttonTabHeroesData, ui->buttonTabModPreset})
-		tabButtons->addButton(button);
-
 	auto legacyPath = VCMIDirs::get().legacyUserDataPath();
 	if(legacyPath && !settings["launcher"]["setupCompleted"].Bool())
 	{
@@ -78,8 +74,6 @@ FirstLaunchView::FirstLaunchView(QWidget * parent)
 		ui->lineEditMigrationLegacy->setText(pathToQString(*legacyPath));
 		ui->lineEditMigrationTarget->setText(pathToQString(VCMIDirs::get().userDataPath()));
 	}
-	ui->buttonTabDataMigration->setVisible(dataMigration.has_value());
-
 	loadModPresets();
 	createModPresetWidgets();
 
@@ -106,26 +100,6 @@ FirstLaunchView::FirstLaunchView(QWidget * parent)
 
 FirstLaunchView::~FirstLaunchView() = default;
 
-void FirstLaunchView::on_buttonTabLanguage_clicked()
-{
-	activateTabLanguage();
-}
-
-void FirstLaunchView::on_buttonTabDataMigration_clicked()
-{
-	activateTabDataMigration();
-}
-
-void FirstLaunchView::on_buttonTabHeroesData_clicked()
-{
-	activateTabHeroesData();
-}
-
-void FirstLaunchView::on_buttonTabModPreset_clicked()
-{
-	activateTabModPreset();
-}
-
 void FirstLaunchView::on_listWidgetLanguage_currentRowChanged(int currentRow)
 {
 	languageSelected(ui->listWidgetLanguage->item(currentRow)->data(Qt::UserRole).toString());
@@ -146,6 +120,16 @@ void FirstLaunchView::changeEvent(QEvent * event)
 
 void FirstLaunchView::on_pushButtonLanguageNext_clicked()
 {
+	activateTabWelcome();
+}
+
+void FirstLaunchView::on_pushButtonWelcomeBack_clicked()
+{
+	activateTabLanguage();
+}
+
+void FirstLaunchView::on_pushButtonWelcomeNext_clicked()
+{
 	if(dataMigration)
 		activateTabDataMigration();
 	else
@@ -162,7 +146,7 @@ void FirstLaunchView::on_pushButtonDataBack_clicked()
 	if(dataMigration)
 		activateTabDataMigration();
 	else
-		activateTabLanguage();
+		activateTabWelcome();
 }
 
 void FirstLaunchView::on_pushButtonDataSearch_clicked()
@@ -224,39 +208,31 @@ void FirstLaunchView::enterSetup()
 	activateTabLanguage();
 }
 
-void FirstLaunchView::setSetupProgress(int progress)
-{
-	ui->buttonTabLanguage->setDisabled(progress < 1);
-	ui->buttonTabDataMigration->setDisabled(progress < 2);
-	ui->buttonTabHeroesData->setDisabled(progress < 3);
-	ui->buttonTabModPreset->setDisabled(progress < 4);
-}
-
 void FirstLaunchView::activateTabLanguage()
 {
-	setSetupProgress(1);
 	ui->installerTabs->setCurrentWidget(ui->pageLanguageSelect);
-	ui->buttonTabLanguage->setChecked(true);
+}
+
+void FirstLaunchView::activateTabWelcome()
+{
+	ui->installerTabs->setCurrentWidget(ui->pageWelcome);
 }
 
 void FirstLaunchView::activateTabDataMigration()
 {
-	setSetupProgress(2);
 	ui->installerTabs->setCurrentWidget(ui->pageDataMigration);
-	ui->buttonTabDataMigration->setChecked(true);
 
 	dataMigrationUpdate();
 }
 
-void FirstLaunchView::activateTabHeroesData()
+void FirstLaunchView::activateTabHeroesData(bool autoAdvance)
 {
-	setSetupProgress(3);
 	ui->installerTabs->setCurrentWidget(ui->pageDataFiles);
-	ui->buttonTabHeroesData->setChecked(true);
 
 	if(heroesDataUpdate(false))
 	{
-		activateTabModPreset();
+		if(autoAdvance)
+			activateTabModPreset();
 		return;
 	}
 
@@ -271,11 +247,14 @@ void FirstLaunchView::activateTabHeroesData()
 
 void FirstLaunchView::activateTabModPreset()
 {
-	setSetupProgress(4);
 	ui->installerTabs->setCurrentWidget(ui->pageModPreset);
-	ui->buttonTabModPreset->setChecked(true);
 
 	modPresetUpdate();
+}
+
+void FirstLaunchView::activateTabFinish()
+{
+	ui->installerTabs->setCurrentWidget(ui->pageFinish);
 }
 
 void FirstLaunchView::exitSetup(bool goToMods)
@@ -390,7 +369,7 @@ void FirstLaunchView::on_pushButtonMigrationFresh_clicked()
 
 void FirstLaunchView::on_pushButtonMigrationBack_clicked()
 {
-	activateTabLanguage();
+	activateTabWelcome();
 }
 
 // Tab Language
@@ -1050,9 +1029,11 @@ void FirstLaunchView::modPresetUpdate()
 		canInstallPreset |= canInstall;
 	}
 
-	// we can't install anything - either repository checkout is off or all recommended mods are already installed
-	if(demoDataActive || (!canTrans && !canInstallPreset))
-		exitSetup(false);
+	modPresetAvailable = !demoDataActive && (canTrans || canInstallPreset);
+
+	// Skip an empty selection page, but keep the final setup summary available.
+	if(!modPresetAvailable)
+		activateTabFinish();
 }
 
 QString FirstLaunchView::findTranslationModName()
@@ -1095,10 +1076,23 @@ bool FirstLaunchView::checkCanInstallMod(const QString & modID)
 
 void FirstLaunchView::on_pushButtonPresetBack_clicked()
 {
-	activateTabHeroesData();
+	activateTabHeroesData(false);
 }
 
 void FirstLaunchView::on_pushButtonPresetNext_clicked()
+{
+	activateTabFinish();
+}
+
+void FirstLaunchView::on_pushButtonFinishBack_clicked()
+{
+	if(modPresetAvailable)
+		activateTabModPreset();
+	else
+		activateTabHeroesData(false);
+}
+
+void FirstLaunchView::on_pushButtonFinish_clicked()
 {
 	QStringList modsToInstall;
 
@@ -1124,4 +1118,14 @@ void FirstLaunchView::on_pushButtonDiscord_clicked()
 void FirstLaunchView::on_pushButtonGithub_clicked()
 {
 	QDesktopServices::openUrl(QUrl("https://github.com/vcmi/vcmi"));
+}
+
+void FirstLaunchView::on_pushButtonDocumentation_clicked()
+{
+	QDesktopServices::openUrl(QUrl("https://vcmi.eu/faq/"));
+}
+
+void FirstLaunchView::on_pushButtonBugreport_clicked()
+{
+	QDesktopServices::openUrl(QUrl("https://github.com/vcmi/vcmi/issues"));
 }
