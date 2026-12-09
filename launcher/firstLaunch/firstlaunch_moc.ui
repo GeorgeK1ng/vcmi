@@ -13,6 +13,21 @@
   <property name="windowTitle">
    <string/>
   </property>
+  <property name="styleSheet">
+   <string notr="true">QGroupBox {
+ background-color: palette(base);
+ border: 1px solid palette(midlight);
+ border-radius: 3px;
+ margin-top: 1.2em;
+}
+QGroupBox::title {
+ subcontrol-origin: margin;
+ subcontrol-position: top left;
+ left: 8px;
+ padding: 0 4px;
+ font-weight: bold;
+}</string>
+  </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
     <widget class="QStackedWidget" name="installerTabs">
@@ -197,8 +212,11 @@
               <layout class="QVBoxLayout" name="verticalLayoutWelcomeProject">
                <item>
                 <widget class="QLabel" name="labelWelcomeProject">
+                 <property name="textFormat">
+                  <enum>Qt::RichText</enum>
+                 </property>
                  <property name="text">
-                  <string>VCMI - Open Heroes 3 is a free and open-source engine for Heroes of Might and Magic III. It preserves the classic gameplay while bringing the game to modern devices. Enjoy campaigns, scenarios and custom maps on Windows, macOS, Linux, Android and iOS with modern resolution support, interface improvements, AI opponents and extensive modding. Create your own scenarios with the included map editor. Play solo or share a device in hot-seat mode. Online multiplayer works across supported platforms. The online lobby lets players on Android join the same game as players on Windows and other supported platforms.</string>
+                  <string>VCMI - Open Heroes 3 is a free and open-source engine for Heroes of Might and Magic III. The name VCMI stands for &lt;b&gt;V&lt;/b&gt;inyar &lt;b&gt;C&lt;/b&gt;allor &lt;b&gt;M&lt;/b&gt;eletyo ar &lt;b&gt;I&lt;/b&gt;ngoleo, meaning New Heroes of Might and Magic. It preserves the classic gameplay while bringing the game to modern devices. Enjoy campaigns, scenarios and custom maps on Windows, macOS, Linux, Android and iOS with modern resolution support, interface improvements, AI opponents and extensive modding. Create your own scenarios with the included map editor. Play solo or share a device in hot-seat mode. Online multiplayer works across supported platforms. The online lobby lets players on Android join the same game as players on Windows and other supported platforms.</string>
                  </property>
                  <property name="wordWrap">
                   <bool>true</bool>
@@ -274,7 +292,7 @@
       </layout>
      </widget>
      <widget class="QWidget" name="pageDataFiles">
-      <layout class="QVBoxLayout" name="verticalLayout_4">
+      <layout class="QVBoxLayout" name="verticalLayout_4" stretch="0,0,0,1,0,0">
        <property name="spacing">
         <number>0</number>
        </property>
@@ -318,14 +336,17 @@
         </widget>
        </item>
        <item>
-        <spacer name="verticalSpacer_8">
+       <spacer name="verticalSpacer_8">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Fixed</enum>
          </property>
          <property name="sizeHint" stdset="0">
           <size>
            <width>20</width>
-           <height>0</height>
+           <height>12</height>
           </size>
          </property>
         </spacer>
@@ -334,6 +355,12 @@
         <widget class="QScrollArea" name="scrollAreaData">
          <property name="frameShape">
           <enum>QFrame::NoFrame</enum>
+         </property>
+         <property name="horizontalScrollBarPolicy">
+          <enum>Qt::ScrollBarAlwaysOff</enum>
+         </property>
+         <property name="verticalScrollBarPolicy">
+          <enum>Qt::ScrollBarAsNeeded</enum>
          </property>
          <property name="widgetResizable">
           <bool>true</bool>
@@ -353,9 +380,6 @@
          </property>
          <item row="3" column="0" colspan="3">
           <widget class="QGroupBox" name="groupBoxDataCopy">
-           <property name="styleSheet">
-            <string notr="true">QGroupBox::title { font-weight: bold; }</string>
-           </property>
            <property name="title">
             <string>Existing game installation</string>
            </property>
@@ -394,9 +418,6 @@
          </item>
          <item row="2" column="0" colspan="3">
           <widget class="QGroupBox" name="groupBoxDataGog">
-           <property name="styleSheet">
-            <string notr="true">QGroupBox::title { font-weight: bold; }</string>
-           </property>
            <property name="title">
             <string>GOG offline installer</string>
            </property>
@@ -546,9 +567,6 @@
          </item>
          <item row="4" column="0" colspan="3">
           <widget class="QGroupBox" name="groupBoxDataDemo">
-           <property name="styleSheet">
-            <string notr="true">QGroupBox::title { font-weight: bold; }</string>
-           </property>
            <property name="title">
             <string>Free demo</string>
            </property>
@@ -619,10 +637,13 @@
          <property name="orientation">
           <enum>Qt::Vertical</enum>
          </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Fixed</enum>
+         </property>
          <property name="sizeHint" stdset="0">
           <size>
            <width>20</width>
-           <height>0</height>
+           <height>12</height>
           </size>
          </property>
         </spacer>
