@@ -24,6 +24,7 @@
 #include "updates/UpdateChecker.h"
 #include "main.h"
 #include "helper.h"
+#include "scrollindicatorcontroller.h"
 #include "modManager/modstatecontroller.h"
 #ifndef VCMI_MOBILE
 #include "gamepadHandler.h"
@@ -57,28 +58,6 @@ void MainWindow::load()
 	Helper::loadSettings();
 }
 
-void MainWindow::computeSidePanelSizes()
-{
-	QVector<QToolButton*> widgets = {
-		ui->modslistButton,
-		ui->settingsButton,
-		ui->aboutButton,
-		ui->startGameButton
-	};
-
-	for(auto & widget : widgets)
-	{
-		QFontMetrics metrics(widget->font());
-		QSize iconSize = widget->iconSize();
-
-		// this is minimal space that is needed for our button to avoid text clipping
-		int buttonHeight = iconSize.height() + metrics.height() + 4;
-
-		widget->setMinimumHeight(buttonHeight);
-		widget->setMaximumHeight(buttonHeight * 1.2);
-	}
-}
-
 MainWindow::MainWindow(QWidget * parent)
 	: QMainWindow(parent), ui(new Ui::MainWindow)
 {
@@ -95,6 +74,8 @@ MainWindow::MainWindow(QWidget * parent)
 	updateTranslation(); // load translation
 
 	ui->setupUi(this);
+	Helper::enableScrollBySwiping(ui->scrollAreaMainNavigation);
+	ScrollIndicatorController::install(ui->scrollAreaMainNavigation);
 
 #ifndef VCMI_MOBILE
 	connect(qApp, &QGuiApplication::screenRemoved, this, [this](QScreen *)
@@ -130,8 +111,6 @@ MainWindow::MainWindow(QWidget * parent)
 #ifndef VCMI_MOBILE
 	restoreWindowSettings();
 #endif
-
-	computeSidePanelSizes();
 
 	bool h3DataFound = CResourceHandler::get()->existsResource(ResourcePath("DATA/GENRLTXT.TXT"));
 
@@ -333,7 +312,7 @@ void MainWindow::detectPreferredLanguage()
 
 void MainWindow::enterSetup(bool showGameData)
 {
-	ui->sidePanel->setVisible(false);
+	ui->scrollAreaMainNavigation->setVisible(false);
 	ui->tabListWidget->setCurrentIndex(TabRows::SETUP);
 	ui->setupView->enterSetup(showGameData);
 }
@@ -345,7 +324,7 @@ void MainWindow::exitSetup(bool goToMods)
 
 	setGamepadStartAllowed(true);
 
-	ui->sidePanel->setVisible(true);
+	ui->scrollAreaMainNavigation->setVisible(true);
 	if (goToMods)
 		switchToModsTab();
 	else

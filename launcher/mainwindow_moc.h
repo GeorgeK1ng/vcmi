@@ -80,7 +80,6 @@ public:
 	UpdateChecker * getUpdateChecker();
 
 	void updateTranslation();
-	void computeSidePanelSizes();
 
 	void detectPreferredLanguage();
 	void enterSetup(bool showGameData = false);

@@ -18,5 +18,12 @@
         <file>icons/submod-enabled.png</file>
         <file>icons/mod-update.png</file>
         <file>icons/star.png</file>
+        <file>icons/settings-general.png</file>
+        <file>icons/settings-display.png</file>
+        <file>icons/settings-audio.png</file>
+        <file>icons/settings-controls.png</file>
+        <file>icons/settings-ai.png</file>
+        <file>icons/settings-network.png</file>
+        <file>icons/settings-advanced.png</file>
     </qresource>
 </RCC>

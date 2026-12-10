@@ -45,6 +45,12 @@ AboutProjectView::AboutProjectView(QWidget * parent)
 	ui->lineEditBuildVersion->setText(QString(GameConstants::VCMI_VERSION));
 	ui->lineEditOperatingSystem->setText(QSysInfo::prettyProductName());
 	ui->updatesButton->setVisible(UpdateChecker::isEnabled());
+	connect(ui->toolButtonAdvancedInformation, &QToolButton::toggled, this, [this](bool expanded)
+	{
+		ui->groupBoxDataDirectories->setVisible(expanded);
+		ui->toolButtonAdvancedInformation->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
+	});
+	Helper::enableScrollBySwiping(ui->scrollAreaHelp);
 
 #ifdef VCMI_MOBILE
 	// On mobile platforms these directories are generally not accessible from phone itself, only via USB connection from PC
@@ -107,7 +113,7 @@ void AboutProjectView::on_pushButtonGithub_clicked()
 
 void AboutProjectView::on_pushButtonHomepage_clicked()
 {
-	QDesktopServices::openUrl(QUrl("https://vcmi.eu/"));
+	QDesktopServices::openUrl(QUrl("https://vcmi.eu/faq/"));
 }
 
 void AboutProjectView::on_pushButtonBugreport_clicked()

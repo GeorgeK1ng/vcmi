@@ -28,10 +28,8 @@ public:
 
 	void loadSettings();
 	void loadToggleButtonSettings();
-	void loadTranslation();
 	void setDisplayList();
 	void changeEvent(QEvent *event) override;
-	void showEvent(QShowEvent * event) override;
 
 	void setCheckbuttonState(QToolButton * button, bool checked);
 	void updateCheckbuttonText(QToolButton * button);
@@ -51,14 +49,13 @@ private slots:
 	void on_buttonSaveBeforeVisit_toggled(bool value);
 	void on_buttonShowIntro_toggled(bool value);
 	void on_buttonAllowPortrait_toggled(bool value);
-	void on_buttonAutoCheck_toggled(bool value);
+	void on_buttonCheckRepositoriesOnStartup_toggled(bool value);
 	void on_buttonUpdateOnStartup_toggled(bool value);
 	void on_buttonFullModExtraction_toggled(bool value);
 	void on_comboBoxDisplayIndex_currentIndexChanged(int index);
 	void on_buttonAutoSave_toggled(bool value);
 	void on_comboBoxLanguage_currentIndexChanged(int index);
 	void on_buttonCursorType_toggled(bool value);
-	void on_pushButtonTranslation_clicked();
 	void on_pushButtonResetTutorialTouchscreen_clicked();
 	void on_buttonRepositoryDefault_toggled(bool value);
 	void on_buttonRepositoryExtra_toggled(bool value);
@@ -72,7 +69,7 @@ private slots:
 	void on_buttonVSync_toggled(bool value);
 	void on_spinBoxAutoSaveLimit_valueChanged(int arg1);
 	void on_sliderReservedArea_valueChanged(int arg1);
-	void on_comboBoxRendererType_currentTextChanged(const QString &arg1);
+	void on_comboBoxRendererType_currentTextChanged(const QString &);
 
 	void on_buttonIgnoreSslErrors_clicked(bool checked);
 	void on_comboBoxUpscalingFilter_currentIndexChanged(int index);
@@ -108,6 +105,7 @@ private slots:
 private:
 	Ui::CSettingsView * ui;
 
+	void setupCategoryNavigation();
 	void fillValidRenderers();
 	void fillValidResolutionsForScreen(int screenIndex);
 	void fillValidScalingRange();
