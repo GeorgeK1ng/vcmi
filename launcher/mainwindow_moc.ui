@@ -27,17 +27,32 @@
   </property>
   <widget class="QWidget" name="centralWidget">
    <layout class="QHBoxLayout" name="horizontalLayout">
+    <property name="spacing">
+     <number>0</number>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
     <item>
      <widget class="QScrollArea" name="scrollAreaMainNavigation">
       <property name="minimumSize">
        <size>
-        <width>112</width>
+        <width>94</width>
         <height>0</height>
        </size>
       </property>
       <property name="maximumSize">
        <size>
-        <width>112</width>
+        <width>94</width>
         <height>16777215</height>
        </size>
       </property>
@@ -55,11 +70,41 @@
       </property>
       <widget class="QWidget" name="scrollAreaMainNavigationContents">
       <layout class="QVBoxLayout" name="verticalLayout">
+       <property name="spacing">
+        <number>0</number>
+       </property>
        <property name="sizeConstraint">
         <enum>QLayout::SetMinimumSize</enum>
        </property>
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
        <item>
         <layout class="QVBoxLayout" name="verticalLayout_2">
+         <property name="spacing">
+          <number>0</number>
+         </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
          <item>
           <widget class="QToolButton" name="startGameButton">
            <property name="sizePolicy">
@@ -71,13 +116,13 @@
            <property name="minimumSize">
             <size>
              <width>94</width>
-             <height>96</height>
+             <height>76</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
              <width>94</width>
-             <height>96</height>
+             <height>76</height>
             </size>
            </property>
            <property name="font">
@@ -90,8 +135,8 @@
            </property>
            <property name="iconSize">
             <size>
-             <width>64</width>
-             <height>64</height>
+             <width>48</width>
+             <height>48</height>
             </size>
            </property>
            <property name="checkable">
@@ -122,13 +167,13 @@
            <property name="minimumSize">
             <size>
              <width>94</width>
-             <height>96</height>
+             <height>76</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
              <width>94</width>
-             <height>96</height>
+             <height>76</height>
             </size>
            </property>
            <property name="text">
@@ -136,8 +181,8 @@
            </property>
            <property name="iconSize">
             <size>
-             <width>64</width>
-             <height>64</height>
+             <width>48</width>
+             <height>48</height>
             </size>
            </property>
            <property name="checkable">
@@ -168,13 +213,13 @@
            <property name="minimumSize">
             <size>
              <width>94</width>
-             <height>96</height>
+             <height>76</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
              <width>94</width>
-             <height>96</height>
+             <height>76</height>
             </size>
            </property>
            <property name="text">
@@ -182,8 +227,8 @@
            </property>
            <property name="iconSize">
             <size>
-             <width>64</width>
-             <height>64</height>
+             <width>48</width>
+             <height>48</height>
             </size>
            </property>
            <property name="checkable">
@@ -214,13 +259,13 @@
            <property name="minimumSize">
             <size>
              <width>94</width>
-             <height>96</height>
+             <height>76</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
              <width>94</width>
-             <height>96</height>
+             <height>76</height>
             </size>
            </property>
            <property name="text">

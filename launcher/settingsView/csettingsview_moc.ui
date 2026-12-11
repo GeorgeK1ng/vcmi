@@ -39,11 +39,14 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
  min-height: 28px;
  max-height: 28px;
 }
+QStackedWidget#settingsStackedWidget QComboBox {
+ combobox-popup: 0;
+}
 </string>
   </property>
-  <layout class="QHBoxLayout" name="horizontalLayout">
+   <layout class="QHBoxLayout" name="horizontalLayout">
    <property name="spacing">
-    <number>12</number>
+    <number>0</number>
    </property>
    <property name="leftMargin">
     <number>0</number>
@@ -61,13 +64,13 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
     <widget class="QScrollArea" name="scrollAreaSettingsCategories">
      <property name="minimumSize">
       <size>
-       <width>112</width>
+       <width>94</width>
        <height>0</height>
       </size>
      </property>
      <property name="maximumSize">
       <size>
-       <width>112</width>
+       <width>94</width>
        <height>16777215</height>
       </size>
      </property>
@@ -86,16 +89,11 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
      <property name="widgetResizable">
       <bool>true</bool>
      </property>
-     <property name="styleSheet">
-      <string notr="true">QToolButton {
-     min-width: 94px;
-     max-width: 94px;
-     min-height: 76px;
-     max-height: 76px;
-    }</string>
-     </property>
      <widget class="QWidget" name="scrollAreaSettingsCategoriesContents">
       <layout class="QVBoxLayout" name="verticalLayoutSettingsCategories">
+       <property name="spacing">
+        <number>0</number>
+       </property>
        <property name="leftMargin">
         <number>0</number>
        </property>
@@ -110,6 +108,18 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
        </property>
       <item alignment="Qt::AlignHCenter">
        <widget class="QToolButton" name="buttonCategoryGeneral">
+        <property name="minimumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
         <property name="pageIndex" stdset="0">
          <number>0</number>
         </property>
@@ -148,6 +158,18 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
       </item>
       <item alignment="Qt::AlignHCenter">
        <widget class="QToolButton" name="buttonCategoryDisplay">
+        <property name="minimumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
         <property name="pageIndex" stdset="0">
          <number>1</number>
         </property>
@@ -183,6 +205,18 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
       </item>
       <item alignment="Qt::AlignHCenter">
        <widget class="QToolButton" name="buttonCategoryAudio">
+        <property name="minimumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
         <property name="pageIndex" stdset="0">
          <number>2</number>
         </property>
@@ -218,6 +252,18 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
       </item>
       <item alignment="Qt::AlignHCenter">
        <widget class="QToolButton" name="buttonCategoryControls">
+        <property name="minimumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
         <property name="pageIndex" stdset="0">
          <number>3</number>
         </property>
@@ -253,6 +299,18 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
       </item>
       <item alignment="Qt::AlignHCenter">
        <widget class="QToolButton" name="buttonCategoryAI">
+        <property name="minimumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
         <property name="pageIndex" stdset="0">
          <number>4</number>
         </property>
@@ -288,6 +346,18 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
       </item>
       <item alignment="Qt::AlignHCenter">
        <widget class="QToolButton" name="buttonCategoryOnline">
+        <property name="minimumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
         <property name="pageIndex" stdset="0">
          <number>5</number>
         </property>
@@ -323,6 +393,18 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
       </item>
       <item alignment="Qt::AlignHCenter">
        <widget class="QToolButton" name="buttonCategoryAdvanced">
+        <property name="minimumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>94</width>
+          <height>76</height>
+         </size>
+        </property>
         <property name="pageIndex" stdset="0">
          <number>6</number>
         </property>
@@ -2272,9 +2354,6 @@ QStackedWidget#settingsStackedWidget QDoubleSpinBox {
                   <widget class="QLineEdit" name="lineEditRepositoryDefault">
                    <property name="text">
                     <string notr="true"/>
-                   </property>
-                   <property name="readOnly">
-                    <bool>true</bool>
                    </property>
                   </widget>
                  </item>

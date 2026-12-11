@@ -33,6 +33,7 @@ public:
 
 	void setCheckbuttonState(QToolButton * button, bool checked);
 	void updateCheckbuttonText(QToolButton * button);
+	bool eventFilter(QObject * watched, QEvent * event) override;
 
 public slots:
 	void fillValidResolutions();
@@ -59,6 +60,7 @@ private slots:
 	void on_pushButtonResetTutorialTouchscreen_clicked();
 	void on_buttonRepositoryDefault_toggled(bool value);
 	void on_buttonRepositoryExtra_toggled(bool value);
+	void on_lineEditRepositoryDefault_textEdited(const QString &arg1);
 	void on_lineEditRepositoryExtra_textEdited(const QString &arg1);
 	void on_lineEditHttpProxy_textEdited(const QString &arg1);
 	void on_buttonHttpProxyHelp_clicked();
@@ -106,6 +108,9 @@ private:
 	Ui::CSettingsView * ui;
 
 	void setupCategoryNavigation();
+	void setupComboBoxes();
+	void setupSliders();
+	void updateSliderLabels();
 	void fillValidRenderers();
 	void fillValidResolutionsForScreen(int screenIndex);
 	void fillValidScalingRange();

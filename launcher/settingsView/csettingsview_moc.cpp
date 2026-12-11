@@ -24,6 +24,8 @@
 #include <QDesktopServices>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QMouseEvent>
+#include <QStyleOptionSlider>
 
 #include "../../lib/CConfigHandler.h"
 
@@ -284,16 +286,7 @@ void CSettingsView::loadSettings()
 	ui->sliderToleranceDistanceController->setValue(settings["input"]["shortcutToleranceDistance"].Integer());
 	ui->sliderControllerSticksSensitivity->setValue(settings["input"]["controllerAxisSpeed"].Integer());
 	ui->sliderControllerSticksAcceleration->setValue(settings["input"]["controllerAxisScale"].Float() * 100);
-	ui->labelReservedArea->setText(tr("Reserved screen area: %1%").arg(ui->sliderReservedArea->value()));
-	ui->labelMusicVolume->setText(tr("Music volume: %1%").arg(ui->sliderMusicVolume->value()));
-	ui->labelSoundVolume->setText(tr("Sound volume: %1%").arg(ui->sliderSoundVolume->value()));
-	ui->labelToleranceDistanceMouse->setText(tr("Mouse click tolerance: %1 px").arg(ui->slideToleranceDistanceMouse->value()));
-	ui->labelRelativeCursorSpeed->setText(tr("Relative pointer speed: %1%").arg(ui->sliderRelativeCursorSpeed->value()));
-	ui->labelLongTouchDuration->setText(tr("Long touch duration: %1 ms").arg(ui->sliderLongTouchDuration->value()));
-	ui->labelToleranceDistanceTouch->setText(tr("Touch tap tolerance: %1 px").arg(ui->sliderToleranceDistanceTouch->value()));
-	ui->labelControllerSticksSensitivity->setText(tr("Sticks sensitivity: %1").arg(ui->sliderControllerSticksSensitivity->value()));
-	ui->labelControllerSticksAcceleration->setText(tr("Sticks acceleration: %1x").arg(ui->sliderControllerSticksAcceleration->value() / 100.0, 0, 'f', 2));
-	ui->labelToleranceDistanceController->setText(tr("Controller click tolerance: %1 px").arg(ui->sliderToleranceDistanceController->value()));
+	updateSliderLabels();
 	ui->lineEditGameLobbyHost->setText(QString::fromStdString(settings["lobby"]["hostname"].String()));
 	ui->spinBoxNetworkPortLobby->setValue(settings["lobby"]["port"].Integer());
 	ui->buttonVSync->setChecked(settings["video"]["vsync"].Bool());
@@ -589,6 +582,8 @@ CSettingsView::CSettingsView(QWidget * parent)
 {
 	ui->setupUi(this);
 
+	setupComboBoxes();
+	setupSliders();
 	loadSettings();
 	setupCategoryNavigation();
 }
@@ -596,6 +591,82 @@ CSettingsView::CSettingsView(QWidget * parent)
 CSettingsView::~CSettingsView()
 {
 	delete ui;
+}
+
+void CSettingsView::setupComboBoxes()
+{
+	for(auto * comboBox : findChildren<QComboBox *>())
+	{
+		comboBox->setMaxVisibleItems(8);
+		comboBox->view()->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+		Helper::enableScrollBySwiping(comboBox->view()->viewport());
+	}
+}
+
+void CSettingsView::setupSliders()
+{
+#ifdef VCMI_MOBILE
+	for(auto * slider : findChildren<QSlider *>())
+	{
+		slider->setMinimumHeight(36);
+		slider->installEventFilter(this);
+	}
+#endif
+}
+
+void CSettingsView::updateSliderLabels()
+{
+	ui->labelReservedArea->setText(tr("Reserved screen area: %1%").arg(ui->sliderReservedArea->value()));
+	ui->labelMusicVolume->setText(tr("Music volume: %1%").arg(ui->sliderMusicVolume->value()));
+	ui->labelSoundVolume->setText(tr("Sound volume: %1%").arg(ui->sliderSoundVolume->value()));
+	ui->labelToleranceDistanceMouse->setText(tr("Mouse click tolerance: %1 px").arg(ui->slideToleranceDistanceMouse->value()));
+	ui->labelRelativeCursorSpeed->setText(tr("Relative pointer speed: %1%").arg(ui->sliderRelativeCursorSpeed->value()));
+	ui->labelLongTouchDuration->setText(tr("Long touch duration: %1 ms").arg(ui->sliderLongTouchDuration->value()));
+	ui->labelToleranceDistanceTouch->setText(tr("Touch tap tolerance: %1 px").arg(ui->sliderToleranceDistanceTouch->value()));
+	ui->labelControllerSticksSensitivity->setText(tr("Sticks sensitivity: %1").arg(ui->sliderControllerSticksSensitivity->value()));
+	ui->labelControllerSticksAcceleration->setText(tr("Sticks acceleration: %1x").arg(ui->sliderControllerSticksAcceleration->value() / 100.0, 0, 'f', 2));
+	ui->labelToleranceDistanceController->setText(tr("Controller click tolerance: %1 px").arg(ui->sliderToleranceDistanceController->value()));
+	ui->labelScalingFont->setText(tr("Font scaling: %1%").arg(ui->sliderScalingFont->value() * 5));
+	ui->labelScalingCursor->setText(tr("Cursor scaling: %1%").arg(ui->sliderScalingCursor->value() * 5));
+}
+
+bool CSettingsView::eventFilter(QObject * watched, QEvent * event)
+{
+#ifdef VCMI_MOBILE
+	auto * slider = qobject_cast<QSlider *>(watched);
+	if(slider && slider->orientation() == Qt::Horizontal)
+	{
+		const bool isPress = event->type() == QEvent::MouseButtonPress;
+		const bool isMove = event->type() == QEvent::MouseMove;
+		const bool isRelease = event->type() == QEvent::MouseButtonRelease;
+		auto * mouseEvent = static_cast<QMouseEvent *>(event);
+
+		if((isPress && mouseEvent->button() == Qt::LeftButton) ||
+		   (isMove && slider->isSliderDown()) ||
+		   (isRelease && slider->isSliderDown()))
+		{
+			QStyleOptionSlider option;
+			option.initFrom(slider);
+			const int handleLength = slider->style()->pixelMetric(QStyle::PM_SliderLength, &option, slider);
+			const int span = std::max(0, slider->width() - handleLength);
+			const int position = qBound(0, mouseEvent->pos().x() - handleLength / 2, span);
+			bool upsideDown = slider->invertedAppearance();
+			if(slider->layoutDirection() == Qt::RightToLeft)
+				upsideDown = !upsideDown;
+
+			slider->setValue(QStyle::sliderValueFromPosition(slider->minimum(), slider->maximum(), position, span, upsideDown));
+			if(isPress)
+				slider->setSliderDown(true);
+			else if(isRelease)
+				slider->setSliderDown(false);
+
+			event->accept();
+			return true;
+		}
+	}
+#endif
+
+	return QWidget::eventFilter(watched, event);
 }
 
 void CSettingsView::setupCategoryNavigation()
@@ -843,6 +914,7 @@ void CSettingsView::changeEvent(QEvent *event)
 		ui->retranslateUi(this);
 		Languages::fillLanguages(ui->comboBoxLanguage, false);
 		loadToggleButtonSettings();
+		updateSliderLabels();
 	}
 	QWidget::changeEvent(event);
 }
@@ -880,6 +952,12 @@ void CSettingsView::on_buttonRepositoryExtra_toggled(bool value)
 	node->Bool() = value;
 	ui->lineEditRepositoryExtra->setEnabled(value);
 	updateCheckbuttonText(ui->buttonRepositoryExtra);
+}
+
+void CSettingsView::on_lineEditRepositoryDefault_textEdited(const QString &arg1)
+{
+	Settings node = settings.write["launcher"]["defaultRepositoryURL"];
+	node->String() = arg1.toStdString();
 }
 
 void CSettingsView::on_lineEditRepositoryExtra_textEdited(const QString &arg1)
