@@ -32,6 +32,10 @@ QGroupBox * { font-weight: normal; }
 QPushButton {
  min-height: 28px;
  max-height: 28px;
+}
+QPushButton#buttonChangelog {
+ text-align: left;
+ padding-left: 8px;
 }</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayoutRoot">
