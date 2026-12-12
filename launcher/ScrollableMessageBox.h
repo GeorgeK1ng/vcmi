@@ -18,10 +18,12 @@ namespace Ui
 class ScrollableMessageBox;
 }
 
+class QAbstractButton;
+
 class ScrollableMessageBox final : public QDialog
 {
 	std::unique_ptr<Ui::ScrollableMessageBox> ui;
-	static void releaseFocusedButton();
+	static void releaseButton(QAbstractButton * button);
 
 public:
 	ScrollableMessageBox(QWidget * parent, const QString & title, const QString & text);

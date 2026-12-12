@@ -11,20 +11,25 @@
 #include "ScrollableMessageBox.h"
 #include "ui_ScrollableMessageBox.h"
 
+#include "helper.h"
+
 #include "../vcmiqt/MessageBox.h"
 
 #include <QAbstractButton>
 
-void ScrollableMessageBox::releaseFocusedButton()
+void ScrollableMessageBox::releaseButton(QAbstractButton * button)
 {
 #ifdef VCMI_MOBILE
-	auto * button = qobject_cast<QAbstractButton *>(QApplication::focusWidget());
 	if(button)
 	{
 		button->setDown(false);
 		button->clearFocus();
+		QEvent leaveEvent(QEvent::Leave);
+		QApplication::sendEvent(button, &leaveEvent);
 		button->update();
 	}
+#else
+	Q_UNUSED(button);
 #endif
 }
 
@@ -33,6 +38,7 @@ ScrollableMessageBox::ScrollableMessageBox(QWidget * parent, const QString & tit
 	, ui(std::make_unique<Ui::ScrollableMessageBox>())
 {
 	ui->setupUi(this);
+	Helper::enableScrollBySwiping(ui->textBrowser);
 	setWindowTitle(title);
 	setWindowFlag(Qt::WindowContextHelpButtonHint, false);
 
@@ -92,15 +98,17 @@ ScrollableMessageBox::~ScrollableMessageBox() = default;
 void ScrollableMessageBox::information(QWidget * parent, const QString & title, const QString & text)
 {
 	QPointer<QWidget> safeParent(parent);
-	releaseFocusedButton();
 
 	MessageBoxCustom::showDialog(parent, [safeParent, title, text]()
 	{
 		if(!safeParent)
 			return;
 
+		QPointer<QAbstractButton> sourceButton = qobject_cast<QAbstractButton *>(QApplication::focusWidget());
+		releaseButton(sourceButton);
+
 		ScrollableMessageBox dialog(safeParent, title, text);
 		dialog.exec();
-		releaseFocusedButton();
+		releaseButton(sourceButton);
 	});
 }
