@@ -55,9 +55,10 @@ QLabel * ScrollIndicatorController::createIndicator(const QString & text)
 
 void ScrollIndicatorController::updateIndicators()
 {
+	static constexpr int horizontalOffset = 10;
 	auto * scrollBar = area->verticalScrollBar();
-	upIndicator->move(2, 1);
-	downIndicator->move(2, area->viewport()->height() - downIndicator->height() - 1);
+	upIndicator->move(horizontalOffset, 1);
+	downIndicator->move(horizontalOffset, area->viewport()->height() - downIndicator->height() - 1);
 	upIndicator->setVisible(scrollBar->value() > scrollBar->minimum());
 	downIndicator->setVisible(scrollBar->value() < scrollBar->maximum());
 	upIndicator->raise();

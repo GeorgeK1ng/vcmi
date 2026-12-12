@@ -193,8 +193,7 @@ void CSettingsView::fillValidAILibraries()
 
 void CSettingsView::loadSettings()
 {
-	ui->labelUpdateOnStartup->setVisible(UpdateChecker::isEnabled());
-	ui->buttonUpdateOnStartup->setVisible(UpdateChecker::isEnabled());
+	ui->groupBoxUpdates->setVisible(UpdateChecker::isEnabled());
 
 #ifdef VCMI_MOBILE
 	ui->comboBoxDisplayMode->hide();
@@ -228,6 +227,7 @@ void CSettingsView::loadSettings()
 	ui->buttonHandleBackRightMouseButton->hide();
 	ui->labelHandleBackRightMouseButton->hide();
 #endif
+	ui->groupBoxInputKeyboard->setVisible(Helper::hasPhysicalKeyboardSettings());
 #ifndef VCMI_IOS
 	ui->labelIgnoreMuteSwitch->hide();
 	ui->buttonIgnoreMuteSwitch->hide();
@@ -845,42 +845,53 @@ void CSettingsView::on_comboBoxLanguage_currentIndexChanged(int index)
 		return;
 	}
 
-	QString dataLanguage = QString::fromStdString(settings["session"]["language"].String());
+	QString dataLanguage = Languages::getHeroesDataLanguage();
 	auto * modView = mainWindow->getModView();
-	QString translationMod;
+	QString translationMod = modView->getTranslationModName(selectedLanguage);
+	QString languageName = ui->comboBoxLanguage->itemText(index);
+	bool translationRequired = selectedLanguage != dataLanguage;
 	bool installTranslation = false;
-	if(selectedLanguage != dataLanguage)
-	{
-		translationMod = modView->getTranslationModName(selectedLanguage);
-		QString languageName = ui->comboBoxLanguage->itemText(index);
 
-		if(translationMod.isEmpty())
+	if(translationMod.isEmpty())
+	{
+		if(translationRequired)
 		{
 			QMessageBox::warning(this, tr("Translation unavailable"), tr("A game translation for %1 is not available. The language was not changed.").arg(languageName));
 			restoreCurrentLanguage();
 			return;
 		}
-
-		if(!modView->isModEnabled(translationMod))
+	}
+	else if(!modView->isModEnabled(translationMod))
+	{
+		if(modView->isModAvailable(translationMod))
 		{
-			if(modView->isModAvailable(translationMod))
-			{
-				auto answer = QMessageBox::question(this, tr("Install translation"), tr("Changing the language to %1 requires downloading its translation mod. Download it now?").arg(languageName), QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+			QString prompt;
+			if(translationRequired)
+				prompt = tr("Changing the language to %1 requires downloading its translation mod. Download it now?").arg(languageName);
+			else
+				prompt = tr("An optional translation package for %1 is available. It includes fixes and improvements not present in the original game data. Download it now? You can continue without it.").arg(languageName);
 
-				if(answer != QMessageBox::Yes)
-				{
-					restoreCurrentLanguage();
-					return;
-				}
+			auto answer = QMessageBox::question(this, tr("Install translation"), prompt, QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
 
+			if(answer == QMessageBox::Yes)
 				installTranslation = true;
+			else if(translationRequired)
+			{
+				restoreCurrentLanguage();
+				return;
 			}
-			else if(!modView->isModInstalled(translationMod))
+			else
+				translationMod.clear();
+		}
+		else if(!modView->isModInstalled(translationMod))
+		{
+			if(translationRequired)
 			{
 				QMessageBox::warning(this, tr("Translation unavailable"), tr("The translation mod required for %1 is not available. The language was not changed.").arg(languageName));
 				restoreCurrentLanguage();
 				return;
 			}
+			translationMod.clear();
 		}
 	}
 
@@ -936,6 +947,11 @@ void CSettingsView::on_pushButtonResetTutorialTouchscreen_clicked()
 	node1->Bool() = false;
 
 	ui->pushButtonResetTutorialTouchscreen->hide();
+}
+
+void CSettingsView::on_buttonPhysicalKeyboardSettings_clicked()
+{
+	Helper::openPhysicalKeyboardSettings();
 }
 
 void CSettingsView::on_buttonRepositoryDefault_toggled(bool value)
@@ -1203,11 +1219,11 @@ void CSettingsView::on_buttonScalingAuto_toggled(bool checked)
 {
 	if (checked)
 	{
-		ui->spinBoxInterfaceScaling->hide();
+		ui->spinBoxInterfaceScaling->setEnabled(false);
 	}
 	else
 	{
-		ui->spinBoxInterfaceScaling->show();
+		ui->spinBoxInterfaceScaling->setEnabled(true);
 		ui->spinBoxInterfaceScaling->setValue(100);
 	}
 	

@@ -28,7 +28,7 @@ QGroupBox::title {
 }
 QGroupBox * { font-weight: normal; }
 QLineEdit { background-color: palette(window); }
-QPushButton { min-height: 32px; max-height: 32px; }</string>
+QPushButton { min-height: 28px; max-height: 28px; }</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
@@ -97,12 +97,24 @@ QPushButton { min-height: 32px; max-height: 32px; }</string>
           </item>
           <item row="0" column="2">
            <widget class="QPushButton" name="updatesButton">
+            <property name="minimumSize">
+             <size>
+              <width>160</width>
+              <height>0</height>
+             </size>
+            </property>
             <property name="text">
              <string>Check for updates</string>
             </property>
             <property name="icon">
              <iconset>
-              <normaloff>:icons/mod-update.png</normaloff>:icons/mod-update.png</iconset>
+              <normaloff>:icons/update-check.png</normaloff>:icons/update-check.png</iconset>
+            </property>
+            <property name="iconSize">
+             <size>
+              <width>24</width>
+              <height>24</height>
+             </size>
             </property>
            </widget>
           </item>
@@ -154,7 +166,7 @@ QPushButton { min-height: 32px; max-height: 32px; }</string>
               </property>
               <property name="icon">
                <iconset>
-                <normaloff>:icons/mod-download.png</normaloff>:icons/mod-download.png</iconset>
+                <normaloff>:icons/export-logs.png</normaloff>:icons/export-logs.png</iconset>
               </property>
               <property name="iconSize">
                <size>
@@ -171,7 +183,7 @@ QPushButton { min-height: 32px; max-height: 32px; }</string>
               </property>
               <property name="icon">
                <iconset>
-                <normaloff>:icons/mod-download.png</normaloff>:icons/mod-download.png</iconset>
+                <normaloff>:icons/export-saves.png</normaloff>:icons/export-saves.png</iconset>
               </property>
               <property name="iconSize">
                <size>

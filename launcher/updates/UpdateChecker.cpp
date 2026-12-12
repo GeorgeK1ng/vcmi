@@ -113,6 +113,24 @@ UpdateChecker::UpdateChecker(QObject * parent)
 	: QObject(parent)
 	, state(isEnabled() ? EUpdateCheckState::NOT_CHECKED : EUpdateCheckState::DISABLED)
 {
+	if(QCoreApplication::arguments().contains(QStringLiteral("--update-preview")))
+	{
+		state = EUpdateCheckState::UPDATE_AVAILABLE;
+		update.version = QStringLiteral("1.9.0");
+		update.date = QStringLiteral("2026-12-11");
+		update.action = EUpdateAction::EXTERNAL;
+		update.url = QUrl(QStringLiteral("https://vcmi.eu/download/"));
+		update.notes = QStringList{
+			QStringLiteral("Improved launcher interface"),
+			QStringLiteral("Game and mod compatibility fixes"),
+		};
+		update.changelog = QStringLiteral(
+			"## Highlights\n\n"
+			"- Updated launcher design and mobile controls\n"
+			"- Improved game data detection\n"
+			"- Multiple stability and compatibility fixes");
+		update.changelogUrl = QUrl(QStringLiteral("https://vcmi.eu/"));
+	}
 }
 
 bool UpdateChecker::isEnabled()
