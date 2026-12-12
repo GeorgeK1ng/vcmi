@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include <memory>
+
 #include <QDialog>
 
 namespace Ui
@@ -19,6 +21,7 @@ class ScrollableMessageBox;
 class ScrollableMessageBox final : public QDialog
 {
 	std::unique_ptr<Ui::ScrollableMessageBox> ui;
+	static void releaseFocusedButton();
 
 public:
 	ScrollableMessageBox(QWidget * parent, const QString & title, const QString & text);
