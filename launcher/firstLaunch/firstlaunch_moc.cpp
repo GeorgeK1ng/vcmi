@@ -859,6 +859,9 @@ void FirstLaunchView::extractGogData()
 
 bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* overlay, bool removeSource)
 {
+	QPointer<FirstLaunchView> alive(this);
+	QPointer<ProgressOverlay> overlayGuard(overlay);
+
 	// 1) Scan -> "Source \t Target \t Name"
 	overlay->setIndeterminate(true);
 
@@ -960,18 +963,30 @@ bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* over
 	// 4) Copy with progress
 	overlay->setTitle(tr("Importing Heroes III data..."));
 	overlay->setIndeterminate(false);
-	overlay->setRange(plan.size());
+	static constexpr int progressUnitsPerFile = 1000;
+	overlay->setRange(plan.size() * progressUnitsPerFile);
 
 	for(int i = 0; i < plan.size(); ++i)
 	{
 		overlay->setFileName(QFileInfo(plan[i].destination).fileName());
-		overlay->setValue(i + 1);
+		overlay->setValue(i * progressUnitsPerFile);
 		qApp->processEvents();
+		if(!alive || !overlayGuard)
+			return false;
 
 		if(QFile::exists(plan[i].destination))
 			QFile::remove(plan[i].destination);
 
-		if(!Helper::performNativeCopy(plan[i].source, plan[i].destination))
+		const bool copied = Helper::performNativeCopy(plan[i].source, plan[i].destination, [overlayGuard, i](qint64 current, qint64 total)
+		{
+			if(overlayGuard && total > 0)
+				overlayGuard->setValue(i * progressUnitsPerFile + static_cast<int>(current * progressUnitsPerFile / total));
+		});
+		if(!alive || !overlayGuard)
+			return false;
+		overlay->setValue((i + 1) * progressUnitsPerFile);
+
+		if(!copied)
 		{
 			logGlobal->error("Failed to copy '%s' -> '%s'", plan[i].source.toStdString(), plan[i].destination.toStdString());
 			MessageBoxCustom::critical(this, tr("Failed to import game data"), tr("VCMI could not copy %1. Check that the source files are accessible, that the data directory is writable and that enough storage space is available.").arg(QFileInfo(plan[i].source).fileName()));
@@ -1041,10 +1056,34 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 
 		const QString tmpFileExe = tempDir.filePath("h3_gog.exe");
 		const QString tmpFileBin = tempDir.filePath("h3_gog-1.bin");
+		auto copyInstallerFile = [overlayGuard = QPointer<ProgressOverlay>(overlay.data())](const QString & source, const QString & destination)
+		{
+			if(!overlayGuard)
+				return false;
+
+			overlayGuard->setFileName(QFileInfo(source).fileName());
+			overlayGuard->setIndeterminate(true);
+			bool sizeKnown = false;
+			return Helper::performNativeCopy(source, destination, [overlayGuard, &sizeKnown](qint64 current, qint64 total)
+			{
+				if(!overlayGuard || total <= 0)
+					return;
+				if(!sizeKnown)
+				{
+					sizeKnown = true;
+					overlayGuard->setIndeterminate(false);
+					overlayGuard->setRange(1000);
+				}
+				overlayGuard->setValue(static_cast<int>(current * 1000 / total));
+			});
+		};
 
 		// 2) Copy selected files into tmp
 		logGlobal->info("Performing native copy...");
-		if(!Helper::performNativeCopy(filePathExe, tmpFileExe))
+		const bool exeCopied = copyInstallerFile(filePathExe, tmpFileExe);
+		if(!alive)
+			return;
+		if(!exeCopied)
 		{
 			MessageBoxCustom::critical(this, tr("Failed to prepare installer"), tr("VCMI could not copy the selected installer to its temporary directory. Check that the file is accessible and that enough storage space is available."));
 			tempDir.removeRecursively();
@@ -1062,7 +1101,10 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 			}
 		}
 
-		if(!Helper::performNativeCopy(filePathBin, tmpFileBin))
+		const bool binCopied = copyInstallerFile(filePathBin, tmpFileBin);
+		if(!alive)
+			return;
+		if(!binCopied)
 		{
 			MessageBoxCustom::critical(this, tr("Failed to prepare installer"), tr("VCMI could not copy the selected installer data to its temporary directory. Check that the file is accessible and that enough storage space is available."));
 			tempDir.removeRecursively();

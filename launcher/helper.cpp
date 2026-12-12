@@ -19,6 +19,9 @@
 #include <QObject>
 #include <QScroller>
 #include <QFileDialog>
+#include <QEventLoop>
+#include <QThread>
+#include <QTimer>
 
 #ifdef VCMI_ANDROID
 #include <QAndroidJniObject>
@@ -103,7 +106,7 @@ QString getRealPath(QString path)
 #endif
 }
 
-bool performNativeCopy(QString src, QString dst)
+bool performNativeCopy(QString src, QString dst, const std::function<void(qint64, qint64)> & progressCallback)
 {
 #ifdef VCMI_ANDROID
 	const bool srcIsContent = src.startsWith("content://", Qt::CaseInsensitive);
@@ -113,9 +116,49 @@ bool performNativeCopy(QString src, QString dst)
 	{
 		const QAndroidJniObject jSrc = QAndroidJniObject::fromString(safeEncode(src));
 		const QAndroidJniObject jDst = QAndroidJniObject::fromString(dst);
-		QAndroidJniObject::callStaticMethod<void>("eu/vcmi/vcmi/util/FileUtil", "copyFileFromUri", "(Ljava/lang/String;Ljava/lang/String;Landroid/content/Context;)V",	jSrc.object<jstring>(),	jDst.object<jstring>(),	QtAndroid::androidContext().object());
-		// Real filesystem path -> QFileInfo works
-		return QFileInfo(dst).exists() && QFileInfo(dst).size() > 0;
+		const jlong jobId = QAndroidJniObject::callStaticMethod<jlong>("eu/vcmi/vcmi/util/FileUtil", "startCopyFileFromUri", "(Ljava/lang/String;Ljava/lang/String;Landroid/content/Context;)J", jSrc.object<jstring>(), jDst.object<jstring>(), QtAndroid::androidContext().object());
+		if(jobId <= 0)
+			return false;
+
+		auto getCopyStatus = [jobId]()
+		{
+			return QAndroidJniObject::callStaticMethod<jint>("eu/vcmi/vcmi/util/FileUtil", "getCopyStatus", "(J)I", jobId);
+		};
+
+		int copyStatus = getCopyStatus();
+		if(progressCallback)
+		{
+			QEventLoop eventLoop;
+			QTimer pollTimer;
+			pollTimer.setInterval(100);
+
+			auto pollProgress = [&]()
+			{
+				copyStatus = getCopyStatus();
+				const qint64 bytesCopied = QAndroidJniObject::callStaticMethod<jlong>("eu/vcmi/vcmi/util/FileUtil", "getCopyBytesCopied", "(J)J", jobId);
+				const qint64 bytesTotal = QAndroidJniObject::callStaticMethod<jlong>("eu/vcmi/vcmi/util/FileUtil", "getCopyBytesTotal", "(J)J", jobId);
+				progressCallback(bytesCopied, bytesTotal);
+				if(copyStatus != 0)
+					eventLoop.quit();
+			};
+
+			pollProgress();
+			if(copyStatus == 0)
+			{
+				connect(&pollTimer, &QTimer::timeout, &eventLoop, pollProgress);
+				pollTimer.start();
+				eventLoop.exec();
+			}
+		}
+		else
+			while(copyStatus == 0)
+			{
+				QThread::msleep(100);
+				copyStatus = getCopyStatus();
+			}
+
+		QAndroidJniObject::callStaticMethod<void>("eu/vcmi/vcmi/util/FileUtil", "finishCopyJob", "(J)V", jobId);
+		return copyStatus > 0;
 	}
 
 	// filesystem path -> content://  (NEW Java method that writes via ContentResolver)
@@ -130,7 +173,13 @@ bool performNativeCopy(QString src, QString dst)
 
 	// Pure filesystem -> use Qt copy
 	QFile::remove(dst);
-	return QFile::copy(src, dst);
+	const bool result = QFile::copy(src, dst);
+	if(result && progressCallback)
+	{
+		const qint64 fileSize = QFileInfo(dst).size();
+		progressCallback(fileSize, fileSize);
+	}
+	return result;
 }
 
 

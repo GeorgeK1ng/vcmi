@@ -57,10 +57,6 @@ StartGameTab::StartGameTab(QWidget * parent)
 	});
 
 #ifdef VCMI_MOBILE
-	ui->layoutLaunch->setDirection(QBoxLayout::TopToBottom);
-	ui->layoutLaunchActions->setDirection(QBoxLayout::TopToBottom);
-	ui->layoutMainSections->setDirection(QBoxLayout::TopToBottom);
-	ui->layoutUpdates->setDirection(QBoxLayout::TopToBottom);
 	for(auto * button : findChildren<QAbstractButton *>())
 		button->setMinimumHeight(36);
 	ui->comboBoxModPresets->setMinimumHeight(36);

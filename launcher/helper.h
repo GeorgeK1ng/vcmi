@@ -20,7 +20,7 @@ namespace Helper
 	void reLoadSettings();
 	void enableScrollBySwiping(QObject * scrollTarget);
 	QString getRealPath(QString path);
-	bool performNativeCopy(QString src, QString dst);
+	bool performNativeCopy(QString src, QString dst, const std::function<void(qint64, qint64)> & progressCallback = {});
 	QString createFile(QString target, QString fileName, QString mime);
 	void revealDirectoryInFileBrowser(QString path);
 	MainWindow * getMainWindow();
