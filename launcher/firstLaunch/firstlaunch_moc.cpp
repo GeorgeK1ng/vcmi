@@ -259,7 +259,8 @@ void FirstLaunchView::on_pushButtonGogHelp_clicked()
 {
 	const std::string selectedLanguage = settings["general"]["language"].String();
 	const bool hasLocalizedInstaller = selectedLanguage == "french" || selectedLanguage == "polish" || selectedLanguage == "russian";
-	const auto & installerLanguage = Languages::getLanguageOptions(hasLocalizedInstaller ? selectedLanguage : std::string("english"));
+	const std::string installerLanguageID = hasLocalizedInstaller ? selectedLanguage : "english";
+	const auto & installerLanguage = Languages::getLanguageOptions(installerLanguageID);
 	const QString installerLanguageName = Languages::generateLanguageName(installerLanguage);
 
 	const QString downloadBase = QStringLiteral("https://www.gog.com/downloads/heroes_of_might_and_magic_3_complete_edition/%1%2").arg(QString::fromStdString(installerLanguage.tagIETF), QStringLiteral("1"));
