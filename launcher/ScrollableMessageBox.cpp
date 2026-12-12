@@ -44,6 +44,8 @@ ScrollableMessageBox::ScrollableMessageBox(QWidget * parent, const QString & tit
 
 #ifdef VCMI_MOBILE
 	setWindowFlag(Qt::FramelessWindowHint, true);
+	setAttribute(Qt::WA_TranslucentBackground);
+	ui->verticalLayout->setContentsMargins(0, 0, 0, 0);
 	ui->titleLabel->setText(title);
 	ui->titleLabel->show();
 	ui->contentPanel->setStyleSheet(QStringLiteral(	"QFrame#contentPanel { background: palette(window); border: 2px solid rgba(0, 0, 0, 160); border-radius: 6px; }" ));
@@ -65,6 +67,7 @@ ScrollableMessageBox::ScrollableMessageBox(QWidget * parent, const QString & tit
 	const int textViewportWidth = qMax(1, dialogWidth - dialogMargins.left() - dialogMargins.right() - panelMargins.left() - panelMargins.right() - contentMargins.left() - contentMargins.right() - ui->iconLabel->maximumWidth() - contentSpacing - 2 * browserFrameWidth);
 
 	QTextDocument measurement;
+	measurement.documentLayout()->setPaintDevice(ui->textBrowser->viewport());
 	measurement.setDefaultFont(ui->textBrowser->document()->defaultFont());
 	measurement.setDefaultStyleSheet(ui->textBrowser->document()->defaultStyleSheet());
 	measurement.setDocumentMargin(ui->textBrowser->document()->documentMargin());
@@ -73,7 +76,8 @@ ScrollableMessageBox::ScrollableMessageBox(QWidget * parent, const QString & tit
 
 	const int documentHeight = qCeil(measurement.documentLayout()->documentSize().height());
 	const int visiblePanelItems = ui->titleLabel->isVisible() ? 3 : 2;
-	const int layoutChromeHeight = dialogMargins.top() + dialogMargins.bottom() + panelMargins.top() + panelMargins.bottom() + contentMargins.top() + contentMargins.bottom() + (visiblePanelItems - 1) * panelSpacing + (ui->titleLabel->isVisible() ? ui->titleLabel->sizeHint().height() : 0) + ui->buttonBox->sizeHint().height();
+	const int panelFrameHeight = 2 * ui->contentPanel->frameWidth();
+	const int layoutChromeHeight = dialogMargins.top() + dialogMargins.bottom() + panelFrameHeight + panelMargins.top() + panelMargins.bottom() + contentMargins.top() + contentMargins.bottom() + (visiblePanelItems - 1) * panelSpacing + (ui->titleLabel->isVisible() ? ui->titleLabel->sizeHint().height() : 0) + ui->buttonBox->sizeHint().height();
 	const int browserDecorationHeight = 2 * browserFrameWidth;
 	const int dialogHeight = qMin(maximumHeight, qMax(180, layoutChromeHeight + documentHeight + browserDecorationHeight));
 

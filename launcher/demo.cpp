@@ -131,19 +131,14 @@ static QByteArray readStreamFully(CCompressedStream & stream)
 
 void DemoInstaller::install(QString filename)
 {
-	auto reportInstallError = [this](const std::string & message)
-	{
-		logGlobal->error("%s", message);
-		if(callback)
-			callback->onInstallError();
-	};
-
 	QString realFilename = Helper::getRealPath(filename);
 
 	QFile file(realFilename);
 	if(!file.open(QIODevice::ReadOnly))
 	{
-		reportInstallError("Failed to open downloaded Heroes III demo");
+		logGlobal->error("Failed to open downloaded Heroes III demo");
+		if(callback)
+			callback->onInstallError();
 		return;
 	}
     QByteArray data = file.readAll();
@@ -154,7 +149,9 @@ void DemoInstaller::install(QString filename)
 
 	if(hashStr != "74c28240794d0aa2fb52cadcd088ab6dd47478c1")
 	{
-		reportInstallError("Downloaded Heroes III demo has an invalid SHA-1 checksum");
+		logGlobal->error("Downloaded Heroes III demo has an invalid SHA-1 checksum");
+		if(callback)
+			callback->onInstallError();
 		return;
 	}
 
