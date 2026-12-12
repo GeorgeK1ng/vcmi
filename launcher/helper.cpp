@@ -145,7 +145,7 @@ bool performNativeCopy(QString src, QString dst, const std::function<void(qint64
 			pollProgress();
 			if(copyStatus == 0)
 			{
-				connect(&pollTimer, &QTimer::timeout, &eventLoop, pollProgress);
+				QObject::connect(&pollTimer, &QTimer::timeout, &eventLoop, pollProgress);
 				pollTimer.start();
 				eventLoop.exec();
 			}
