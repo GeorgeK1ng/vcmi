@@ -160,7 +160,7 @@ void StartGameTab::refreshGameData()
 		ui->labelGameDataStatus->setText(tr("Demo data"));
 		ui->labelGameDataStatus->setStyleSheet(QStringLiteral("color: #a45b00;"));
 		ui->labelGameDataStatus->show();
-		ui->labelGameDataStatusIcon->setPixmap(QPixmap(QStringLiteral(":/icons/mod-update.png")));
+		ui->labelGameDataStatusIcon->setPixmap(QPixmap(QStringLiteral(":/icons/dialog-warning.png")));
 		ui->labelGameDataStatusIcon->show();
 		ui->labelGameDataDescription->setText(tr("Install the full game to access all content."));
 		for (QWidget * child : ui->widgetGameDataContents->findChildren<QWidget*>())
@@ -215,7 +215,7 @@ void StartGameTab::refreshGameData()
 	ui->labelGameDataStatus->setVisible(gameDataNeedsAttention);
 	ui->labelGameDataStatusIcon->setVisible(gameDataNeedsAttention);
 	if (gameDataNeedsAttention)
-		ui->labelGameDataStatusIcon->setPixmap(QPixmap(QStringLiteral(":/icons/mod-update.png")));
+		ui->labelGameDataStatusIcon->setPixmap(QPixmap(QStringLiteral(":/icons/dialog-warning.png")));
 	ui->labelGameDataStatus->setText(mergedDemoDataPresent ? tr("Merged demo data") : (missingRequiredData ? tr("Attention required") : tr("Complete")));
 	ui->labelGameDataStatus->setStyleSheet(gameDataNeedsAttention ? QStringLiteral("color: #a45b00;") : QStringLiteral("color: #16752b;"));
 	ui->labelGameDataDescription->setText(mergedDemoDataPresent ? tr("Install the full game to access all content.") : (missingRequiredData	? tr("Some game data is missing or unavailable.") : tr("All required game data is available. You can update your mods or import additional files if needed.")));
@@ -326,7 +326,7 @@ void StartGameTab::on_buttonUpdateStatusHelp_clicked()
 	const QString details = Helper::getMainWindow()->getUpdateChecker()->getErrorMessage();
 	if(!details.isEmpty())
 		message += tr("<p><b>Technical details</b></p>") + Qt::convertFromPlainText(details, Qt::WhiteSpaceNormal);
-	EnhancedMessageBox::information(this, ui->labelUpdateStatus->text(), message, EnhancedMessageBox::IconType::Update);
+	EnhancedMessageBox::information(this, ui->labelUpdateStatus->text(), message, EnhancedMessageBox::IconType::Error);
 }
 
 void StartGameTab::on_buttonGameEditor_clicked()
@@ -606,7 +606,7 @@ void StartGameTab::on_buttonUpdateModsHelp_clicked()
 		"Consider finishing ongoing games before updating their mods.</p>"
 		);
 
-	EnhancedMessageBox::information(this, ui->buttonUpdateMods->text(), message, EnhancedMessageBox::IconType::Update);
+	EnhancedMessageBox::information(this, ui->buttonUpdateMods->text(), message, EnhancedMessageBox::IconType::Information);
 }
 
 void StartGameTab::on_buttonChroniclesHelp_clicked()

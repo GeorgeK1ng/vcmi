@@ -28,8 +28,6 @@ public:
 	enum class IconType
 	{
 		Help,
-		Update,
-		Delete,
 		Disabled,
 		Information,
 		Warning,

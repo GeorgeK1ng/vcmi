@@ -133,7 +133,7 @@ CModListView::CModListView(QWidget * parent)
 	ui->uninstallButton->setIcon(QIcon{":/icons/mod-delete.png"});
 	ui->enableButton->setIcon(QIcon{":/icons/mod-enabled.png"});
 	ui->disableButton->setIcon(QIcon{":/icons/mod-disabled.png"});
-	ui->updateButton->setIcon(QIcon{":/icons/mod-update.png"});
+	ui->updateButton->setIcon(QIcon{":/icons/dialog-warning.png"});
 	ui->installButton->setIcon(QIcon{":/icons/mod-download.png"});
 
 	ui->splitter->setStyleSheet("QSplitter::handle {background: palette('window');}");
@@ -616,7 +616,7 @@ void CModListView::onCustomContextMenu(const QPoint &point)
 		[this](ModState mod){ doUninstallMod(mod.getID()); }
 	);
 	addContextEntry(
-		state.updateVisible, state.updateEnabled, QIcon{":/icons/mod-update.png"},
+		state.updateVisible, state.updateEnabled, QIcon{":/icons/dialog-warning.png"},
 		tr("Update"),
 		[this](ModState mod){ doUpdateMod(mod.getID()); }
 	);
@@ -1842,7 +1842,8 @@ void CModListView::doUninstallMod(const QString & modName, bool silent)
 
 	if(!silent)
 	{
-		int result = EnhancedMessageBox::choose(this, tr("Uninstall mod"), tr("Are you sure you want to uninstall %1?").arg(modStateModel->getMod(modName).getName()), QDialogButtonBox::Yes | QDialogButtonBox::No, QDialogButtonBox::No);
+		const auto result = EnhancedMessageBox::warning(this, tr("Uninstall mod"),
+			tr("Are you sure you want to uninstall %1?").arg(modStateModel->getMod(modName).getName()), QDialogButtonBox::Yes | QDialogButtonBox::No, QDialogButtonBox::No);
 		if(result != QDialogButtonBox::Yes)
 			return;
 	}

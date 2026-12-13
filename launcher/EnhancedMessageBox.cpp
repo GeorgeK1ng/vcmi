@@ -17,7 +17,6 @@
 
 #include <QAbstractButton>
 #include <QPushButton>
-#include <QStyle>
 
 void EnhancedMessageBox::releaseButton(QAbstractButton * button)
 {
@@ -40,22 +39,20 @@ QString EnhancedMessageBox::iconResource(IconType icon, const QString & customIc
 	switch(icon)
 	{
 		case IconType::Help:
-			return QStringLiteral(":/icons/about-project.png");
-		case IconType::Update:
-			return QStringLiteral(":/icons/mod-update.png");
-		case IconType::Delete:
-			return QStringLiteral(":/icons/mod-delete.png");
+			return QStringLiteral(":/icons/dialog-help.png");
 		case IconType::Disabled:
 			return QStringLiteral(":/icons/mod-disabled.png");
 		case IconType::Information:
+			return QStringLiteral(":/icons/dialog-information.png");
 		case IconType::Warning:
+			return QStringLiteral(":/icons/dialog-warning.png");
 		case IconType::Error:
-			return {};
+			return QStringLiteral(":/icons/dialog-error.png");
 		case IconType::Custom:
-			return customIcon.isEmpty() ? QStringLiteral(":/icons/about-project.png") : customIcon;
+			return customIcon.isEmpty() ? QStringLiteral(":/icons/dialog-help.png") : customIcon;
 	}
 
-	return QStringLiteral(":/icons/about-project.png");
+	return QStringLiteral(":/icons/dialog-help.png");
 }
 
 EnhancedMessageBox::EnhancedMessageBox(QWidget * parent, const QString & title, const QString & html, IconType icon, const QString & customIcon,
@@ -65,15 +62,7 @@ EnhancedMessageBox::EnhancedMessageBox(QWidget * parent, const QString & title, 
 {
 	ui->setupUi(this);
 	Helper::enableScrollBySwiping(ui->textBrowser);
-	const QString iconPath = iconResource(icon, customIcon);
-	if(iconPath.isEmpty())
-	{
-		const auto standardIcon = icon == IconType::Error ? QStyle::SP_MessageBoxCritical :
-			icon == IconType::Warning ? QStyle::SP_MessageBoxWarning : QStyle::SP_MessageBoxInformation;
-		ui->iconLabel->setPixmap(style()->standardIcon(standardIcon).pixmap(40, 40));
-	}
-	else
-		ui->iconLabel->setPixmap(QPixmap(iconPath));
+	ui->iconLabel->setPixmap(QPixmap(iconResource(icon, customIcon)));
 	setWindowTitle(title);
 	setWindowFlag(Qt::FramelessWindowHint, true);
 	setAttribute(Qt::WA_TranslucentBackground);

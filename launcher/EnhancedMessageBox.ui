@@ -15,7 +15,7 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QDialog#EnhancedMessageBox { background: transparent; border: none; }
-QFrame#contentPanel { background: palette(window); border: 1px solid palette(mid); border-radius: 10px; }</string>
+QFrame#contentPanel { background: palette(window); border: 2px solid palette(mid); border-radius: 10px; }</string>
   </property>
   <property name="modal">
    <bool>true</bool>
