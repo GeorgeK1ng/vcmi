@@ -6,14 +6,12 @@
         <file>icons/community-discord.png</file>
         <file>icons/community-github.png</file>
         <file>icons/community-steam.png</file>
-        <file>icons/about-project.png</file>
         <file>icons/dialog-help.png</file>
         <file>icons/dialog-information.png</file>
         <file>icons/dialog-warning.png</file>
         <file>icons/dialog-error.png</file>
         <file>icons/menu-editor.png</file>
         <file>icons/menu-game.png</file>
-        <file>icons/menu-mods.png</file>
         <file>icons/navigation-mods.png</file>
         <file>icons/navigation-settings.png</file>
         <file>icons/mod-delete.png</file>

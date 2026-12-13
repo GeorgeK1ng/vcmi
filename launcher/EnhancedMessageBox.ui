@@ -105,6 +105,12 @@ QFrame#contentPanel { background: palette(window); border: 2px solid palette(mid
       </item>
       <item>
        <widget class="QTextBrowser" name="textBrowser">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Ignored">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
         <property name="styleSheet">
          <string notr="true">QTextBrowser { background: white; color: black; }</string>
         </property>
