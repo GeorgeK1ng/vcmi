@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "EnhancedMessageBox.h"
 #include "main.h"
 #include "mainwindow_moc.h"
 #include "prepare.h"
@@ -36,7 +37,6 @@ char ** argvForClient;
 #  include "../mapeditor/editorbridge.h"
 # endif
 #else
-# include <QMessageBox>
 # include <QProcess>
 #endif // VCMI_IOS
 
@@ -154,7 +154,7 @@ void startExecutable(QString name, const QStringList & args)
 {
 	QProcess process;
 	auto showError = [&] {
-		QMessageBox::critical(qApp->activeWindow(),
+		EnhancedMessageBox::critical(qApp->activeWindow(),
 			QObject::tr("Error starting executable"),
 			QObject::tr("Failed to start %1\nReason: %2").arg(name, process.errorString()));
 	};

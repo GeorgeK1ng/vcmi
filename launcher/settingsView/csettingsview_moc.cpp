@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../EnhancedMessageBox.h"
 #include "csettingsview_moc.h"
 #include "ui_csettingsview_moc.h"
 
@@ -860,7 +861,7 @@ void CSettingsView::on_comboBoxLanguage_currentIndexChanged(int index)
 	{
 		if(translationRequired)
 		{
-			QMessageBox::warning(this, tr("Translation unavailable"), tr("A game translation for %1 is not available. The language was not changed.").arg(languageName));
+			EnhancedMessageBox::warning(this, tr("Translation unavailable"), tr("A game translation for %1 is not available. The language was not changed.").arg(languageName));
 			restoreCurrentLanguage();
 			return;
 		}
@@ -875,9 +876,9 @@ void CSettingsView::on_comboBoxLanguage_currentIndexChanged(int index)
 			else
 				prompt = tr("An optional translation package for %1 is available. It includes fixes and improvements not present in the original game data. Download it now? You can continue without it.").arg(languageName);
 
-			auto answer = QMessageBox::question(this, tr("Install translation"), prompt, QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+			auto answer = EnhancedMessageBox::choose(this, tr("Install translation"), prompt, QDialogButtonBox::Yes | QDialogButtonBox::No, QDialogButtonBox::Yes);
 
-			if(answer == QMessageBox::Yes)
+			if(answer == QDialogButtonBox::Yes)
 				installTranslation = true;
 			else if(translationRequired)
 			{
@@ -891,7 +892,7 @@ void CSettingsView::on_comboBoxLanguage_currentIndexChanged(int index)
 		{
 			if(translationRequired)
 			{
-				QMessageBox::warning(this, tr("Translation unavailable"), tr("The translation mod required for %1 is not available. The language was not changed.").arg(languageName));
+				EnhancedMessageBox::warning(this, tr("Translation unavailable"), tr("The translation mod required for %1 is not available. The language was not changed.").arg(languageName));
 				restoreCurrentLanguage();
 				return;
 			}
@@ -914,7 +915,7 @@ void CSettingsView::on_comboBoxLanguage_currentIndexChanged(int index)
 		{
 			node->String() = currentLanguage.toStdString();
 			restoreCurrentLanguage();
-			QMessageBox::warning(this, tr("Language change failed"), tr("The translation mod could not be activated. The language was not changed."));
+			EnhancedMessageBox::warning(this, tr("Language change failed"), tr("The translation mod could not be activated. The language was not changed."));
 			return;
 		}
 	}

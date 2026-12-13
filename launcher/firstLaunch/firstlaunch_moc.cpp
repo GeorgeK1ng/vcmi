@@ -21,7 +21,7 @@
 #include "../../lib/filesystem/Filesystem.h"
 #include "../../vcmiqt/MessageBox.h"
 #include "../helper.h"
-#include "../ScrollableMessageBox.h"
+#include "../EnhancedMessageBox.h"
 #include "../languages.h"
 #include "../innoextract.h"
 #include "../demo.h"
@@ -178,7 +178,7 @@ void FirstLaunchView::on_pushButtonDataSearchHelp_clicked()
 		"<p>When valid game data is found, the wizard enables <b>Next</b>.</p>"
 	);
 
-	ScrollableMessageBox::information(this, tr("Manual import"), message);
+	EnhancedMessageBox::information(this, tr("Manual import"), message);
 }
 
 void FirstLaunchView::on_pushButtonDataUserOpen_clicked()
@@ -207,7 +207,7 @@ void FirstLaunchView::on_pushButtonDataDetectedHelp_clicked()
 		"maps, campaigns and music into the VCMI user data directory. The detected installation and its files are not changed.</p>"
 	).arg(detectedHeroesInstallPath.toHtmlEscaped(), detectedHeroesInstallSource, detectedHeroesInstallEdition);
 
-	ScrollableMessageBox::information(this, tr("Detected Heroes III installation"), message);
+	EnhancedMessageBox::information(this, tr("Detected Heroes III installation"), message);
 }
 
 void FirstLaunchView::on_pushButtonDataCopy_clicked()
@@ -245,7 +245,7 @@ void FirstLaunchView::on_pushButtonDataCopyHelp_clicked()
 		"<p>After both discs have been combined, select the prepared main game folder here.</p>"
 	);
 
-	ScrollableMessageBox::information(this, tr("Existing game installation"), message);
+	EnhancedMessageBox::information(this, tr("Existing game installation"), message);
 }
 
 void FirstLaunchView::on_pushButtonGogInstall_clicked()
@@ -280,7 +280,7 @@ void FirstLaunchView::on_pushButtonGogHelp_clicked()
 		"<p>You can <a href=\"https://www.gog.com/en/game/heroes_of_might_and_magic_3_complete_edition\">buy Heroes of Might and Magic III Complete on GOG.com</a>.</p>"
 	).arg(installerLanguageName, downloadBase);
 
-	ScrollableMessageBox::information(this, tr("GOG offline installer"), message);
+	EnhancedMessageBox::information(this, tr("GOG offline installer"), message);
 }
 
 void FirstLaunchView::on_pushButtonDemo_clicked()
@@ -314,7 +314,7 @@ void FirstLaunchView::on_pushButtonDemoHelp_clicked()
 		"You do not need to reinstall VCMI.</p>"
 	);
 
-	ScrollableMessageBox::information(this, tr("Free demo"), message);
+	EnhancedMessageBox::information(this, tr("Free demo"), message);
 }
 
 void FirstLaunchView::onInstallFinished()
@@ -329,7 +329,7 @@ void FirstLaunchView::onInstallError()
 {
 	demoOverlay->deleteLater();
 	demoOverlay = nullptr;
-	MessageBoxCustom::critical(this, tr("Failed to install demo"), tr("The demo could not be downloaded, verified or installed. Check your internet connection and available storage, then try again."));
+	EnhancedMessageBox::showText(this, tr("Failed to install demo"), tr("The demo could not be downloaded, verified or installed. Check your internet connection and available storage, then try again."), EnhancedMessageBox::IconType::Error);
 }
 
 void FirstLaunchView::onInstallProgress(float percent)
@@ -490,7 +490,7 @@ void FirstLaunchView::on_pushButtonMigrationMove_clicked()
 	catch(const std::exception & e)
 	{
 		logGlobal->error("Failed to move user data: %s", e.what());
-		MessageBoxCustom::critical(this, tr("Failed to move data"), tr("Please close all other VCMI windows and try again. Data that was already moved is in the new location, the rest remains in the old one.\n\n%1").arg(QString::fromStdString(e.what())));
+		EnhancedMessageBox::showText(this, tr("Failed to move data"), tr("Please close all other VCMI windows and try again. Data that was already moved is in the new location, the rest remains in the old one.\n\n%1").arg(QString::fromStdString(e.what())), EnhancedMessageBox::IconType::Error);
 		dataMigrationUpdate();
 		return;
 	}
@@ -513,7 +513,7 @@ void FirstLaunchView::on_pushButtonMigrationCopy_clicked()
 	{
 		overlay.reset();
 		logGlobal->error("Failed to copy user data: %s", e.what());
-		MessageBoxCustom::critical(this, tr("Failed to copy data"), tr("Please make sure that all files in the old location are available and try again. Files that were already copied will not be copied again.\n\n%1").arg(QString::fromStdString(e.what())));
+		EnhancedMessageBox::showText(this, tr("Failed to copy data"), tr("Please make sure that all files in the old location are available and try again. Files that were already copied will not be copied again.\n\n%1").arg(QString::fromStdString(e.what())), EnhancedMessageBox::IconType::Error);
 		dataMigrationUpdate();
 		return;
 	}
@@ -795,7 +795,7 @@ void FirstLaunchView::extractGogData()
 	auto fileSelection = [this](const QString &title,  QString filter, const QString &startPath = {}) {
 #if defined(VCMI_MOBILE)
 		filter = tr("GOG file (*.*)");
-		QMessageBox::information(this, tr("File selection"), title);
+		EnhancedMessageBox::acknowledge(this, tr("File selection"), title);
 #endif
 		QString file = QFileDialog::getOpenFileName(this, title, startPath.isEmpty() ? defaultStartDirForOpen() : startPath, filter);
 		if(file.isEmpty())
@@ -816,7 +816,7 @@ void FirstLaunchView::extractGogData()
 	QString errorText = checkFileMagic(fileExe, filterExe, QByteArray{"MZP"}, "EXE", needPostCopyCheckExe);
 	if(!errorText.isEmpty())
 	{
-		QMessageBox::critical(this, tr("Invalid file selected"), errorText);
+		EnhancedMessageBox::critical(this, tr("Invalid file selected"), errorText);
 		return;
 	}
 
@@ -843,7 +843,7 @@ void FirstLaunchView::extractGogData()
 	errorText = checkFileMagic(fileBin, filterBin, QByteArray{"idska32"}, "BIN", needPostCopyCheckBin);
 	if(!errorText.isEmpty())
 	{
-		QMessageBox::critical(this, tr("Invalid data file"), errorText);
+		EnhancedMessageBox::critical(this, tr("Invalid data file"), errorText);
 		return;
 	}
 
@@ -863,7 +863,7 @@ bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* over
 	const QStringList items = Helper::findFilesForCopy(path);
 	if(items.isEmpty())
 	{
-		QMessageBox::critical(this, tr("Heroes III data not found"), tr("No valid Heroes III data was found in the selected folder.\nSelect the folder containing your Heroes III installation."));
+		EnhancedMessageBox::critical(this, tr("Heroes III data not found"), tr("No valid Heroes III data was found in the selected folder.\nSelect the folder containing your Heroes III installation."));
 		return false;
 	}
 
@@ -907,7 +907,7 @@ bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* over
 	const QString err = validate(items);
 	if(!err.isEmpty())
 	{
-		QMessageBox::critical(this, tr("Heroes III data not found"), err);
+		EnhancedMessageBox::critical(this, tr("Heroes III data not found"), err);
 		return false;
 	}
 
@@ -919,7 +919,7 @@ bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* over
 			QDir demoDir(targetRoot.filePath(folder));
 			if(demoDir.exists() && !demoDir.removeRecursively())
 			{
-				MessageBoxCustom::critical(this, tr("Failed to replace demo data"), tr("VCMI could not remove the existing demo data. Check that the data directory is writable and try again."));
+				EnhancedMessageBox::showText(this, tr("Failed to replace demo data"), tr("VCMI could not remove the existing demo data. Check that the data directory is writable and try again."), EnhancedMessageBox::IconType::Error);
 				return false;
 			}
 		}
@@ -945,7 +945,7 @@ bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* over
 		{
 			if(!QDir{}.mkpath(targetRoot.filePath(target)))
 			{
-				MessageBoxCustom::critical(this, tr("Failed to import game data"), tr("VCMI could not create the destination folder. Check that the data directory is writable and try again."));
+				EnhancedMessageBox::showText(this, tr("Failed to import game data"), tr("VCMI could not create the destination folder. Check that the data directory is writable and try again."), EnhancedMessageBox::IconType::Error);
 				return false;
 			}
 			created.insert(target);
@@ -972,7 +972,7 @@ bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* over
 		if(!Helper::performNativeCopy(plan[i].source, plan[i].destination))
 		{
 			logGlobal->error("Failed to copy '%s' -> '%s'", plan[i].source.toStdString(), plan[i].destination.toStdString());
-			MessageBoxCustom::critical(this, tr("Failed to import game data"), tr("VCMI could not copy %1. Check that the source files are accessible, that the data directory is writable and that enough storage space is available.").arg(QFileInfo(plan[i].source).fileName()));
+			EnhancedMessageBox::showText(this, tr("Failed to import game data"), tr("VCMI could not copy %1. Check that the source files are accessible, that the data directory is writable and that enough storage space is available.").arg(QFileInfo(plan[i].source).fileName()), EnhancedMessageBox::IconType::Error);
 			return false;
 		}
 
@@ -1045,7 +1045,7 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 		logGlobal->info("Performing native copy...");
 		if(!Helper::performNativeCopy(filePathExe, tmpFileExe))
 		{
-			MessageBoxCustom::critical(this, tr("Failed to prepare installer"), tr("VCMI could not copy the selected installer to its temporary directory. Check that the file is accessible and that enough storage space is available."));
+			EnhancedMessageBox::showText(this, tr("Failed to prepare installer"), tr("VCMI could not copy the selected installer to its temporary directory. Check that the file is accessible and that enough storage space is available."), EnhancedMessageBox::IconType::Error);
 			tempDir.removeRecursively();
 			return;
 		}
@@ -1055,7 +1055,7 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 			const QString err = checkFileMagic(tmpFileExe, tr("GOG installer") + " (*.exe)", QByteArray{"MZP"}, "EXE", needPostCopyCheckExe);
 			if(!err.isEmpty())
 			{
-				MessageBoxCustom::critical(this, tr("Invalid file selected"), err);
+				EnhancedMessageBox::showText(this, tr("Invalid file selected"), err, EnhancedMessageBox::IconType::Error);
 				tempDir.removeRecursively();
 				return;
 			}
@@ -1063,7 +1063,7 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 
 		if(!Helper::performNativeCopy(filePathBin, tmpFileBin))
 		{
-			MessageBoxCustom::critical(this, tr("Failed to prepare installer"), tr("VCMI could not copy the selected installer data to its temporary directory. Check that the file is accessible and that enough storage space is available."));
+			EnhancedMessageBox::showText(this, tr("Failed to prepare installer"), tr("VCMI could not copy the selected installer data to its temporary directory. Check that the file is accessible and that enough storage space is available."), EnhancedMessageBox::IconType::Error);
 			tempDir.removeRecursively();
 			return;
 		}
@@ -1073,7 +1073,7 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 			const QString err = checkFileMagic(tmpFileBin, tr("GOG data") + " (*.bin)", QByteArray{"idska32"}, "BIN", needPostCopyCheckBin);
 			if(!err.isEmpty())
 			{
-				MessageBoxCustom::critical(this, tr("Invalid data file"), err);
+				EnhancedMessageBox::showText(this, tr("Invalid data file"), err, EnhancedMessageBox::IconType::Error);
 				tempDir.removeRecursively();
 				return;
 			}
@@ -1119,15 +1119,15 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 			if(!errorText.isEmpty())
 			{
 				logGlobal->error("GOG installer extraction failure! Reason: %s", errorText.toStdString());
-				MessageBoxCustom::critical(this, tr("Failed to extract installer"), errorText, QMessageBox::Ok, QMessageBox::Ok);
+				EnhancedMessageBox::showText(this, tr("Failed to extract installer"), errorText, EnhancedMessageBox::IconType::Error);
 				if(!hashError.isEmpty())
 				{
 					logGlobal->error("Hash error: %s", hashError.toStdString());
-					MessageBoxCustom::critical(this, tr("Failed to verify files"), hashError, QMessageBox::Ok, QMessageBox::Ok);
+					EnhancedMessageBox::showText(this, tr("Failed to verify files"), hashError, EnhancedMessageBox::IconType::Error);
 				}
 			}
 			else
-				MessageBoxCustom::critical(this, tr("Heroes III data not found"), tr("The selected files do not contain Heroes III data."), QMessageBox::Ok, QMessageBox::Ok);
+				EnhancedMessageBox::showText(this, tr("Heroes III data not found"), tr("The selected files do not contain Heroes III data."), EnhancedMessageBox::IconType::Error);
 			tempDir.removeRecursively();
 			return;
 		}
