@@ -58,8 +58,6 @@ QPointF touchEventPos(const QTouchEvent * touchEvent)
 #endif
 }
 
-constexpr int sideButtonSize = 48;
-
 int mouseEventX(const QMouseEvent * mouseEvent)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
@@ -378,6 +376,7 @@ void ImageViewer::resizeEvent(QResizeEvent * event)
 void ImageViewer::updateResponsiveLayout(const QSize & windowSize)
 {
 #ifdef VCMI_MOBILE
+	constexpr int sideButtonSize = 48;
 	const int shortestSide = std::min(windowSize.width(), windowSize.height());
 	const bool compactLayout = shortestSide < 560;
 	const int spacing = compactLayout ? 2 : 4;
