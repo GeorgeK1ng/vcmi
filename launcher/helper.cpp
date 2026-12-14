@@ -86,7 +86,7 @@ static bool copyFromAndroidUri(const QString & source, const QString & destinati
 	if(jobId <= 0)
 		return false;
 
-	auto getCopyStatus = [fileUtil, jobId]()
+	auto getCopyStatus = [jobId]()
 	{
 		return QAndroidJniObject::callStaticMethod<jint>(fileUtil, "getCopyStatus", "(J)I", jobId);
 	};
