@@ -111,6 +111,7 @@ private:
 	void setupCategoryNavigation();
 	void setupComboBoxes();
 	void setupSliders();
+	void setupLabelToolTipPopups();
 	void updateSliderLabels();
 	void fillValidRenderers();
 	void fillValidResolutionsForScreen(int screenIndex);
