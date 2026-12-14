@@ -29,6 +29,15 @@
 		android:largeScreens="true"
 		android:xlargeScreens="true" />
 
+	<queries>
+		<intent>
+			<action android:name="android.settings.HARD_KEYBOARD_SETTINGS" />
+		</intent>
+		<intent>
+			<action android:name="android.settings.INPUT_METHOD_SETTINGS" />
+		</intent>
+	</queries>
+
 	<application
 		android:name="org.qtproject.qt5.android.bindings.QtApplication"
 		android:hardwareAccelerated="true"

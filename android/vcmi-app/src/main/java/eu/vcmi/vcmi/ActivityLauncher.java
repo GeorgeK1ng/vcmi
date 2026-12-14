@@ -119,21 +119,28 @@ public class ActivityLauncher extends org.qtproject.qt5.android.bindings.QtActiv
         }
     }
 
-    public void openPhysicalKeyboardSettings()
+    private Intent keyboardSettingsIntent(boolean physical)
     {
-        try
-        {
-            startActivity(new Intent(Settings.ACTION_HARD_KEYBOARD_SETTINGS));
-        }
-        catch (final ActivityNotFoundException e)
-        {
-            startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS));
-        }
+        return new Intent(physical ? Settings.ACTION_HARD_KEYBOARD_SETTINGS : Settings.ACTION_INPUT_METHOD_SETTINGS);
     }
 
-    public boolean hasPhysicalKeyboardSettings()
+    public boolean hasKeyboardSettings(boolean physical)
     {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && new Intent(Settings.ACTION_HARD_KEYBOARD_SETTINGS).resolveActivity(getPackageManager()) != null;
+        return keyboardSettingsIntent(physical).resolveActivity(getPackageManager()) != null;
+    }
+
+    public void openKeyboardSettings(boolean physical)
+    {
+        runOnUiThread(() -> {
+            try
+            {
+                startActivity(keyboardSettingsIntent(physical));
+            }
+            catch (final ActivityNotFoundException | SecurityException e)
+            {
+                Log.w(this, "cannot open keyboard settings: " + e);
+            }
+        });
     }
 
     @Override

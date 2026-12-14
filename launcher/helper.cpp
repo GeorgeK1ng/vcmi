@@ -303,18 +303,21 @@ void nativeFolderPicker(QWidget *parent, std::function<void(QString)>&& cb)
 #endif
 }
 
-void openPhysicalKeyboardSettings()
+void openKeyboardSettings(KeyboardSettings target)
 {
 #ifdef VCMI_ANDROID
-	QtAndroid::androidActivity().callMethod<void>("openPhysicalKeyboardSettings");
+	QtAndroid::androidActivity().callMethod<void>("openKeyboardSettings", "(Z)V", static_cast<jboolean>(target == KeyboardSettings::Physical));
+#else
+	Q_UNUSED(target);
 #endif
 }
 
-bool hasPhysicalKeyboardSettings()
+bool hasKeyboardSettings(KeyboardSettings target)
 {
 #ifdef VCMI_ANDROID
-	return QtAndroid::androidActivity().callMethod<jboolean>("hasPhysicalKeyboardSettings") == JNI_TRUE;
+	return QtAndroid::androidActivity().callMethod<jboolean>("hasKeyboardSettings", "(Z)Z", static_cast<jboolean>(target == KeyboardSettings::Physical)) == JNI_TRUE;
 #else
+	Q_UNUSED(target);
 	return false;
 #endif
 }

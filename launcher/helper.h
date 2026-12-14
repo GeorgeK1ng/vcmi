@@ -27,8 +27,9 @@ namespace Helper
 	void keepScreenOn(bool isEnabled);
 	/// on Android, gamepad input is handled by the activity - tell it whether starting the game is possible right now
 	void allowGamepadStart(bool isEnabled);
-	void openPhysicalKeyboardSettings();
-	bool hasPhysicalKeyboardSettings();
+	enum class KeyboardSettings { Physical, OnScreen };
+	void openKeyboardSettings(KeyboardSettings target);
+	bool hasKeyboardSettings(KeyboardSettings target);
 	bool canUseFolderPicker();
 	void nativeFolderPicker(QWidget *parent, std::function<void(QString)>&& cb);
 	QStringList findFilesForCopy(const QString &treeUri);

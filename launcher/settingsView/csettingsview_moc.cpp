@@ -231,7 +231,7 @@ void CSettingsView::loadSettings()
 	ui->buttonHandleBackRightMouseButton->hide();
 	ui->labelHandleBackRightMouseButton->hide();
 #endif
-	ui->groupBoxInputKeyboard->setVisible(Helper::hasPhysicalKeyboardSettings());
+	ui->groupBoxInputKeyboard->setVisible(Helper::hasKeyboardSettings(Helper::KeyboardSettings::Physical) || Helper::hasKeyboardSettings(Helper::KeyboardSettings::OnScreen));
 #ifndef VCMI_IOS
 	ui->labelIgnoreMuteSwitch->hide();
 	ui->buttonIgnoreMuteSwitch->hide();
@@ -960,7 +960,22 @@ void CSettingsView::on_pushButtonResetTutorialTouchscreen_clicked()
 
 void CSettingsView::on_buttonPhysicalKeyboardSettings_clicked()
 {
-	Helper::openPhysicalKeyboardSettings();
+	using Helper::KeyboardSettings;
+	const bool physical = Helper::hasKeyboardSettings(KeyboardSettings::Physical);
+	const bool onScreen = Helper::hasKeyboardSettings(KeyboardSettings::OnScreen);
+
+	if(physical && onScreen)
+	{
+		enum { Physical = 2, OnScreen };
+		const auto choice = EnhancedMessageBox::choose(this, tr("Open keyboard settings"),
+			tr("Choose which Android keyboard settings to open."), QDialogButtonBox::Cancel, QDialogButtonBox::Cancel,
+			{{Physical, tr("Physical keyboard"), QDialogButtonBox::ActionRole},
+			 {OnScreen, tr("On-screen keyboard"), QDialogButtonBox::ActionRole}});
+		if(choice == Physical || choice == OnScreen)
+			Helper::openKeyboardSettings(choice == Physical ? KeyboardSettings::Physical : KeyboardSettings::OnScreen);
+	}
+	else if(physical || onScreen)
+		Helper::openKeyboardSettings(physical ? KeyboardSettings::Physical : KeyboardSettings::OnScreen);
 }
 
 void CSettingsView::on_buttonRepositoryDefault_toggled(bool value)
