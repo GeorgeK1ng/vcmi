@@ -126,6 +126,11 @@ void ModStateModel::doDisableMod(QString modname)
 	modManager->tryDisableMod(modname.toStdString());
 }
 
+bool ModStateModel::tryChangeLanguage(const QString & language, const QString & translationMod)
+{
+	return modManager->tryChangeLanguage(language.toStdString(), translationMod.toStdString());
+}
+
 bool ModStateModel::isSubmod(QString modname)
 {
 	return modname.contains('.');

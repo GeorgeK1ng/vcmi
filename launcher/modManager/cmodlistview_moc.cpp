@@ -1311,7 +1311,7 @@ void CModListView::installFiles(QStringList files, bool removeGithubSuffix)
 		ui->abortButton->setEnabled(false);
 
 		std::atomic<float> progress = 0.0f;
-		const int installerCount = static_cast<int>(exe.size());
+		const auto installerCount = static_cast<int>(exe.size());
 
 		Helper::keepScreenOn(true);
 
@@ -1944,30 +1944,14 @@ QString CModListView::getTranslationModName(const QString & language)
 	return QString();
 }
 
-bool CModListView::setTranslationMod(const QString & modName)
+bool CModListView::tryChangeLanguage(const QString & language, const QString & translationMod)
 {
-	QStringList disabledTranslations;
+	if(!modStateModel->tryChangeLanguage(language, translationMod))
+		return false;
 
-	for(const auto & candidate : modStateModel->getAllMods())
-	{
-		auto mod = modStateModel->getMod(candidate);
-		if(!mod.isTranslation() || candidate == modName || !modStateModel->isModEnabled(candidate))
-			continue;
-
-		if(manager->disableMod(candidate))
-			disabledTranslations.push_back(candidate);
-	}
-
-	bool enabled = modName.isEmpty() || modStateModel->isModEnabled(modName) || manager->enableMods({modName});
-	if(!enabled)
-		manager->enableMods(disabledTranslations);
-
-	for(const auto & changedMod : disabledTranslations)
-		modModel->modChanged(changedMod);
-	if(!modName.isEmpty())
-		modModel->modChanged(modName);
-
-	return enabled;
+	modModel->reloadViewModel();
+	filterModel->reloadFilter();
+	return true;
 }
 
 void CModListView::on_allModsView_doubleClicked(const QModelIndex &index)

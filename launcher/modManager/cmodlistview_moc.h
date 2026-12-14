@@ -105,8 +105,8 @@ public:
 	/// finds translation mod for specified languages. Returns empty string on error
 	QString getTranslationModName(const QString & language);
 
-	/// disables other translation mods and enables the selected one; an empty ID disables all translations
-	bool setTranslationMod(const QString & modName);
+	/// Changes the launcher language and activates its translation mod; an empty ID disables all translations.
+	bool tryChangeLanguage(const QString & language, const QString & translationMod);
 
 	/// finds all already imported Heroes Chronicles mods (if any)
 	QStringList getInstalledChronicles();

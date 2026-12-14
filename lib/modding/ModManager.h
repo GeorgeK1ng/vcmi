@@ -185,8 +185,9 @@ public:
 	/// Stores result of validation of mods by a loaded game library: checksum of a mod without issues, or nothing for a mod with issues
 	void setValidatedChecksums(const std::map<TModID, std::optional<uint32_t>> & checksums);
 
-	void tryEnableMods(const TModList & modList);
+	bool tryEnableMods(const TModList & modList, bool requireAll = false);
 	void tryDisableMod(const TModID & modName);
+	bool tryChangeLanguage(const std::string & language, const TModID & translationMod);
 
 	void createNewPreset(const std::string & presetName);
 	void deletePreset(const std::string & presetName);

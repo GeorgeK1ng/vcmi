@@ -48,6 +48,7 @@ public:
 
 	void doEnableMods(QStringList modList);
 	void doDisableMod(QString modname);
+	bool tryChangeLanguage(const QString & language, const QString & translationMod);
 
 	bool isSubmod(QString modname);
 	QString getTopParent(QString modname) const;
