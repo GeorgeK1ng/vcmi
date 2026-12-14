@@ -27,9 +27,56 @@
 #include "../demo.h"
 #include "progressoverlay.h"
 
+#include <QScopeGuard>
+
 #ifndef VCMI_MOBILE
 #include <QProcess>
 #endif
+
+namespace
+{
+class FileCopyProgress
+{
+	QPointer<ProgressOverlay> overlay;
+	const qint64 totalBytes;
+	qint64 completedBytes = 0;
+
+public:
+	FileCopyProgress(ProgressOverlay * overlay, qint64 totalBytes)
+		: overlay(overlay)
+		, totalBytes(totalBytes)
+	{
+		overlay->setIndeterminate(totalBytes <= 0);
+	}
+
+	bool copy(const QString & source, const QString & destination, const QString & displayName)
+	{
+		if(!overlay)
+			return false;
+
+		overlay->setFileName(displayName);
+		qint64 copiedBytes = 0;
+		const bool copied = Helper::performNativeCopy(source, destination, [&](qint64 current)
+		{
+			copiedBytes = current;
+			if(overlay && totalBytes > 0)
+			{
+				const auto percent = static_cast<int>(std::min(99.0, 100.0 * (completedBytes + current) / totalBytes));
+				overlay->setValue(percent);
+			}
+		});
+		if(copied)
+			completedBytes += copiedBytes;
+		return copied;
+	}
+
+	void finish()
+	{
+		if(overlay && totalBytes > 0)
+			overlay->setValue(100);
+	}
+};
+}
 
 // Create and show overlay immediately
 static ProgressOverlay* createOverlayWidget(QWidget *parent, const QString &title, bool indeterminate = true)
@@ -792,10 +839,12 @@ QString FirstLaunchView::checkFileMagic(const QString &filename, const QString &
 void FirstLaunchView::extractGogData()
 {
 #ifdef ENABLE_INNOEXTRACT
-	auto fileSelection = [this](const QString &title,  QString filter, const QString &startPath = {}) {
+	auto fileSelection = [this](const QString & title, QString filter, const QString & prompt, const QString & startPath = {}) {
 #if defined(VCMI_MOBILE)
 		filter = tr("GOG file (*.*)");
-		EnhancedMessageBox::acknowledge(this, tr("File selection"), title);
+		EnhancedMessageBox::acknowledge(this, title, prompt);
+#else
+		Q_UNUSED(prompt);
 #endif
 		QString file = QFileDialog::getOpenFileName(this, title, startPath.isEmpty() ? defaultStartDirForOpen() : startPath, filter);
 		if(file.isEmpty())
@@ -807,9 +856,13 @@ void FirstLaunchView::extractGogData()
 	needPostCopyCheckBin = false;
 
 	QString filterExe = tr("GOG installer") + " (*.exe)";
-	QString titleExe  = tr("Select the offline GOG installer (.exe)");
+	const QString titleExe = tr("Select the offline GOG installer (.exe)");
+	QString promptExe = tr("Choose the .exe file you downloaded from GOG.");
+#ifdef VCMI_ANDROID
+	promptExe += QStringLiteral("\n\n") + tr("Some Android file pickers may label the .exe as a COM file.");
+#endif
 
-	QString fileExe = fileSelection(titleExe, filterExe);
+	QString fileExe = fileSelection(titleExe, filterExe, promptExe);
 	if(fileExe.isEmpty())
 		return;
 
@@ -823,7 +876,11 @@ void FirstLaunchView::extractGogData()
 	QFileInfo exeInfo(fileExe);
 	QString expectedBinName = exeInfo.completeBaseName() + "-1.bin";
 	QString filterBin = tr("GOG data") + " (*.bin)";
-	QString titleBin = tr("Select the offline GOG installer data file: %1", "param is file name").arg(expectedBinName);
+#ifdef VCMI_MOBILE
+	const QString titleBin = tr("Select the GOG installer data file (.bin)");
+#else
+	const QString titleBin = tr("Select the offline GOG installer data file: %1", "param is file name").arg(expectedBinName);
+#endif
 
 	// Try to access BIN based on selected EXE
 	QString fileBinCandidate = exeInfo.absoluteDir().filePath(expectedBinName);
@@ -836,7 +893,12 @@ void FirstLaunchView::extractGogData()
 		file.close();
 	}
 
-	QString fileBin = haveCandidate ? fileBinCandidate : fileSelection(titleBin, filterBin, exeInfo.absolutePath());
+	QString fileBin = fileBinCandidate;
+	if(!haveCandidate)
+	{
+		const QString promptBin = tr("Select the matching .bin file for the installer you just chose.\n\n%1", "%1 is the expected file name").arg(expectedBinName);
+		fileBin = fileSelection(titleBin, filterBin, promptBin, exeInfo.absolutePath());
+	}
 	if(fileBin.isEmpty())
 		return;
 
@@ -932,6 +994,7 @@ bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* over
 	struct CopyItem { QString source, destination; };
 	QVector<CopyItem> plan;
 	plan.reserve(items.size());
+	qint64 totalBytes = 0;
 
 	for(const QString &line : items)
 	{
@@ -953,31 +1016,34 @@ bool FirstLaunchView::performCopyFlow(const QString& path, ProgressOverlay* over
 
 		const QDir destinationDir = targetRoot.filePath(target);
 		plan.push_back({ source, destinationDir.filePath(file) });
+		if(totalBytes >= 0)
+		{
+			const qint64 size = Helper::getCopySourceSize(source);
+			totalBytes = size < 0 ? -1 : totalBytes + size;
+		}
 	}
 
 	// 4) Copy with progress
 	overlay->setTitle(tr("Importing Heroes III data..."));
-	overlay->setIndeterminate(false);
-	overlay->setRange(plan.size());
+	FileCopyProgress progress(overlay, totalBytes);
+	QPointer<FirstLaunchView> alive(this);
 
-	for(int i = 0; i < plan.size(); ++i)
+	for(const auto & item : plan)
 	{
-		overlay->setFileName(QFileInfo(plan[i].destination).fileName());
-		overlay->setValue(i + 1);
-		qApp->processEvents();
-
-		if(QFile::exists(plan[i].destination))
-			QFile::remove(plan[i].destination);
-
-		if(!Helper::performNativeCopy(plan[i].source, plan[i].destination))
+		const auto name = QFileInfo(item.destination).fileName();
+		const bool copied = progress.copy(item.source, item.destination, name);
+		if(!alive)
+			return false;
+		if(!copied)
 		{
-			logGlobal->error("Failed to copy '%s' -> '%s'", plan[i].source.toStdString(), plan[i].destination.toStdString());
-			EnhancedMessageBox::showText(this, tr("Failed to import game data"), tr("VCMI could not copy %1. Check that the source files are accessible, that the data directory is writable and that enough storage space is available.").arg(QFileInfo(plan[i].source).fileName()), EnhancedMessageBox::IconType::Error);
+			logGlobal->error("Failed to copy '%s' -> '%s'", item.source.toStdString(), item.destination.toStdString());
+			EnhancedMessageBox::showText(this, tr("Failed to import game data"), tr("VCMI could not copy %1. Check that the source files are accessible, that the data directory is writable and that enough storage space is available.").arg(name), EnhancedMessageBox::IconType::Error);
 			return false;
 		}
 
-		logGlobal->info("Copying '%s' -> '%s'", plan[i].source.toStdString(), plan[i].destination.toStdString());
+		logGlobal->info("Copying '%s' -> '%s'", item.source.toStdString(), item.destination.toStdString());
 	}
+	progress.finish();
 
 	// 5) Optional cleanup
 	if(removeSource)
@@ -1008,8 +1074,13 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 		// 'this' becomes dangling. Use a QPointer to detect that and abort.
 		QPointer<FirstLaunchView> alive(this);
 
-		QScopedPointer<ProgressOverlay> overlay(createOverlay(tr("Preparing installer..."), true));
-		overlay->setFileName(QFileInfo(filePathExe).fileName());
+		QPointer<ProgressOverlay> overlay = createOverlay(tr("Preparing installer..."), true);
+		const auto cleanupOverlay = qScopeGuard([&overlay]()
+		{
+			delete overlay.data();
+		});
+		const QString exeName = QFileInfo(Helper::getRealPath(filePathExe)).fileName();
+		overlay->setFileName(exeName);
 		overlay->raise();
 		qApp->processEvents();
 
@@ -1019,7 +1090,7 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 		QTimer::singleShot(0, &ev, &QEventLoop::quit);
 		ev.exec();
 
-		if(!alive)
+		if(!alive || !overlay)
 			return;
 
 		// 1) Prepare temp dir
@@ -1042,8 +1113,14 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 		const QString tmpFileBin = tempDir.filePath("h3_gog-1.bin");
 
 		// 2) Copy selected files into tmp
-		logGlobal->info("Performing native copy...");
-		if(!Helper::performNativeCopy(filePathExe, tmpFileExe))
+		logGlobal->info("Preparing GOG installer files");
+		const qint64 exeSize = Helper::getCopySourceSize(filePathExe);
+		const qint64 binSize = Helper::getCopySourceSize(filePathBin);
+		FileCopyProgress preparation(overlay.data(), exeSize < 0 || binSize < 0 ? -1 : exeSize + binSize);
+		const bool exeCopied = preparation.copy(filePathExe, tmpFileExe, exeName);
+		if(!alive || !overlay)
+			return;
+		if(!exeCopied)
 		{
 			EnhancedMessageBox::showText(this, tr("Failed to prepare installer"), tr("VCMI could not copy the selected installer to its temporary directory. Check that the file is accessible and that enough storage space is available."), EnhancedMessageBox::IconType::Error);
 			tempDir.removeRecursively();
@@ -1061,7 +1138,10 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 			}
 		}
 
-		if(!Helper::performNativeCopy(filePathBin, tmpFileBin))
+		const bool binCopied = preparation.copy(filePathBin, tmpFileBin, QFileInfo(Helper::getRealPath(filePathBin)).fileName());
+		if(!alive || !overlay)
+			return;
+		if(!binCopied)
 		{
 			EnhancedMessageBox::showText(this, tr("Failed to prepare installer"), tr("VCMI could not copy the selected installer data to its temporary directory. Check that the file is accessible and that enough storage space is available."), EnhancedMessageBox::IconType::Error);
 			tempDir.removeRecursively();
@@ -1079,7 +1159,8 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 			}
 		}
 
-		logGlobal->info("Native copy completed");
+		preparation.finish();
+		logGlobal->info("GOG installer files prepared");
 
 		// 3) Extract
 		overlay->setTitle(tr("Extracting installer..."));
@@ -1137,10 +1218,8 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 		// 5) Reuse overlay for copy phase
 		overlay->setTitle(tr("Importing Heroes III data..."));
 		overlay->setFileName({});
-		overlay->setRange(100); // performCopyFlow will reset to plan size internally
-		overlay->setValue(0);
 
-		if(!alive)
+		if(!alive || !overlay)
 			return;
 
 		if(performCopyFlow(tempDir.path(), overlay.data(), true))
@@ -1154,12 +1233,13 @@ void FirstLaunchView::copyHeroesData(const QString &path, bool removeSource)
 {
 	QPointer<ProgressOverlay> overlay = createOverlay(tr("Scanning selected folder..."), true);
 	overlay->raise();
-	auto work = [this, path, removeSource, overlay]() {
-		if(performCopyFlow(path, overlay, removeSource))
+	auto work = [this, path, removeSource, overlay, alive = QPointer<FirstLaunchView>(this)]() {
+		if(alive && overlay && performCopyFlow(path, overlay, removeSource))
 			if(heroesDataUpdate(false))
 				activateTabModPreset();
 
-		overlay->deleteLater();
+		if(overlay)
+			overlay->deleteLater();
 	};
 
 #ifdef VCMI_IOS
