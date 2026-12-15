@@ -195,35 +195,50 @@ static bool advanceProgress(QProgressDialog & progress, int & value, const QStri
 }
 
 #if defined(VCMI_MOBILE)
+constexpr int shareArchiveAction = 2;
+
 static void saveLogArchiveToDestination(AboutProjectView * view, const QString & sourcePath, const QString & targetPath)
 {
 	if(targetPath.isEmpty())
 		return;
 
 	if(Helper::performNativeCopy(sourcePath, targetPath))
-		EnhancedMessageBox::acknowledge(view, view->tr("Success"), view->tr("Logs saved to %1").arg(Helper::getRealPath(targetPath)));
+	{
+		const QString message = view->tr(
+			"<p>The log archive was saved successfully.</p>"
+			"<p><b>Location</b><br><code>%1</code></p>"
+			"<p>You can attach this archive when reporting a problem to the VCMI developers.</p>"
+		).arg(Helper::getRealPath(targetPath).toHtmlEscaped());
+		EnhancedMessageBox::acknowledge(view, view->tr("Logs saved"), message);
+	}
 	else
 	{
 		logGlobal->error("Log export failed: could not copy archive from %s to %s", sourcePath.toStdString(), targetPath.toStdString());
-		EnhancedMessageBox::critical(view, view->tr("Error"), view->tr("Failed to save archive to selected destination"));
+		EnhancedMessageBox::critical(view, view->tr("Log export failed"), view->tr("VCMI could not save the log archive to the selected destination."));
 	}
 }
 
-static void handleMobileLogArchiveDestination(AboutProjectView * view, const QString & outPath)
+static int chooseMobileLogArchiveAction(AboutProjectView * view)
 {
-	constexpr int shareAction = 2;
-	const auto choice = EnhancedMessageBox::choose(view, view->tr("Export logs"),
-		view->tr("Choose what to do with the exported logs archive."), QDialogButtonBox::Cancel, QDialogButtonBox::NoButton,
-		{{shareAction, view->tr("Share"), QDialogButtonBox::AcceptRole}, {QDialogButtonBox::Save, view->tr("Save"), QDialogButtonBox::ActionRole}});
+	const QString message = view->tr(
+		"<p>Export VCMI logs, settings and diagnostic information that can help identify problems.</p>"
+		"<p><b>Share</b> opens the system sharing menu. <b>Save</b> stores the archive as <code>vcmi-logs.zip</code> in a folder you select.</p>"
+		"<p><br>What would you like to do?</p>"
+	);
+	return EnhancedMessageBox::choose(view, view->tr("Export logs"),
+		message, QDialogButtonBox::Cancel, QDialogButtonBox::NoButton,
+		{{shareArchiveAction, view->tr("Share"), QDialogButtonBox::AcceptRole}, {QDialogButtonBox::Save, view->tr("Save"), QDialogButtonBox::AcceptRole}});
+}
 
-	if(choice == shareAction)
+static void handleMobileLogArchiveDestination(AboutProjectView * view, const QString & outPath, int action)
+{
+	if(action == shareArchiveAction)
 	{
-		EnhancedMessageBox::acknowledge(view, view->tr("Send logs"), view->tr("The archive will be sent via another application. Share your logs e.g. over discord to developers."));
 		Helper::sendFileToApp(outPath);
 		return;
 	}
 
-	if(choice != QDialogButtonBox::Save)
+	if(action != QDialogButtonBox::Save)
 		return;
 
 	if(Helper::canUseFolderPicker())
@@ -249,10 +264,89 @@ static void handleMobileLogArchiveDestination(AboutProjectView * view, const QSt
 		pickedPath += ".zip";
 	saveLogArchiveToDestination(view, outPath, pickedPath);
 }
+
+static void saveGameArchiveToDestination(AboutProjectView * view, const QString & sourcePath, const QString & targetPath)
+{
+	if(targetPath.isEmpty())
+		return;
+
+	if(Helper::performNativeCopy(sourcePath, targetPath))
+	{
+		const QString message = view->tr(
+			"<p>The saved games archive was saved successfully.</p>"
+			"<p><b>Location</b><br><code>%1</code></p>"
+			"<p>You can use this archive to transfer your saved games to another VCMI installation.</p>"
+		).arg(Helper::getRealPath(targetPath).toHtmlEscaped());
+		EnhancedMessageBox::acknowledge(view, view->tr("Saved games exported"), message);
+	}
+	else
+	{
+		logGlobal->error("Save export failed: could not copy archive from %s to %s", sourcePath.toStdString(), targetPath.toStdString());
+		EnhancedMessageBox::critical(view, view->tr("Save export failed"), view->tr("VCMI could not save the saved games archive to the selected destination."));
+	}
+}
+
+static int chooseMobileSaveGameArchiveAction(AboutProjectView * view)
+{
+	const QString message = view->tr(
+		"<p>Export all saved games from this VCMI installation.</p>"
+		"<p><b>Share</b> opens the system sharing menu. <b>Save</b> stores the archive as <code>vcmi-saves.zip</code> in a folder you select.</p>"
+		"<p><br>What would you like to do?</p>"
+	);
+	return EnhancedMessageBox::choose(view, view->tr("Export saved games"),
+		message, QDialogButtonBox::Cancel, QDialogButtonBox::NoButton,
+		{{shareArchiveAction, view->tr("Share"), QDialogButtonBox::AcceptRole}, {QDialogButtonBox::Save, view->tr("Save"), QDialogButtonBox::AcceptRole}});
+}
+
+static void handleMobileSaveGameArchiveDestination(AboutProjectView * view, const QString & outPath, int action)
+{
+	if(action == shareArchiveAction)
+	{
+		Helper::sendFileToApp(outPath);
+		return;
+	}
+
+	if(action != QDialogButtonBox::Save)
+		return;
+
+	if(Helper::canUseFolderPicker())
+	{
+		Helper::nativeFolderPicker(view, [view, outPath](QString picked)
+		{
+			if(picked.isEmpty())
+				return;
+
+			const QString destination = Helper::createFile(picked, QStringLiteral("vcmi-saves.zip"), QStringLiteral("application/zip"));
+			saveGameArchiveToDestination(view, outPath, destination);
+		});
+		return;
+	}
+
+	logGlobal->warn("Save export: folder picker unavailable, using manual file selection fallback");
+	EnhancedMessageBox::acknowledge(view, view->tr("Select destination file"), view->tr("Please select a destination and save the archive as vcmi-saves.zip."));
+	const QString defaultName = QDir::home().filePath("vcmi-saves.zip");
+	QString pickedPath = QFileDialog::getSaveFileName(view, view->tr("Select destination file"), defaultName, view->tr("Zip archives (*.zip);;All files (*.*)"));
+	if(pickedPath.isEmpty())
+		return;
+	if(!pickedPath.endsWith(".zip", Qt::CaseInsensitive))
+		pickedPath += ".zip";
+	saveGameArchiveToDestination(view, outPath, pickedPath);
+}
 #endif
 
 void AboutProjectView::on_pushButtonExportSaves_clicked()
 {
+#if defined(VCMI_MOBILE)
+	const int action = chooseMobileSaveGameArchiveAction(this);
+	if(action != shareArchiveAction && action != QDialogButtonBox::Save)
+		return;
+
+	const QString cacheDir = pathToQString(VCMIDirs::get().userCachePath());
+	const QString cacheArchivePath = QDir(cacheDir).filePath(QStringLiteral("vcmi-saves-export.zip"));
+	QFile::remove(cacheArchivePath);
+	if(exportSavesToLocalArchive(this, cacheArchivePath))
+		handleMobileSaveGameArchiveDestination(this, cacheArchivePath, action);
+#else
 	auto ensureZipSuffix = [](QString path)
 	{
 		if(path.endsWith(".zip", Qt::CaseInsensitive))
@@ -260,50 +354,6 @@ void AboutProjectView::on_pushButtonExportSaves_clicked()
 		return path + ".zip";
 	};
 
-#if defined(VCMI_MOBILE)
-	auto exportViaTarget = [this](const QString & target, bool targetIsFile)
-	{
-		if(target.isEmpty())
-			return;
-
-		const QString cacheDir = pathToQString(VCMIDirs::get().userCachePath());
-		const QString cacheArchivePath = QDir(cacheDir).filePath(QStringLiteral("vcmi-saves-export.zip"));
-		if(!exportSavesToLocalArchive(this, cacheArchivePath))
-			return;
-
-		const QString dstPath = targetIsFile ? target : Helper::createFile(target, QStringLiteral("vcmi-saves.zip"), QStringLiteral("application/zip"));
-
-		if(!dstPath.isEmpty() && Helper::performNativeCopy(cacheArchivePath, dstPath))
-			EnhancedMessageBox::acknowledge(this, tr("Success"), tr("Saves exported to %1").arg(Helper::getRealPath(dstPath)));
-		else
-		{
-			logGlobal->error("Save export failed: could not copy archive from %s to %s", cacheArchivePath.toStdString(), dstPath.toStdString());
-			EnhancedMessageBox::critical(this, tr("Error"), tr("Failed to save archive to selected destination"));
-		}
-
-		QFile::remove(cacheArchivePath);
-	};
-
-	if(Helper::canUseFolderPicker())
-	{
-		Helper::nativeFolderPicker(this, [exportViaTarget](QString picked)
-		{
-			if(picked.isEmpty())
-				return;
-			exportViaTarget(picked, false);
-		});
-	}
-	else
-	{
-		logGlobal->warn("Save export: folder picker unavailable, using manual file selection fallback");
-		EnhancedMessageBox::acknowledge(this, tr("Select destination file"), tr("Please select destination file and save the archive as vcmi-saves.zip."));
-		const QString defaultName = QDir::home().filePath("vcmi-saves.zip");
-		const QString pickedPath = QFileDialog::getSaveFileName(this, tr("Select destination file"), defaultName, tr("Zip archives (*.zip);;All files (*.*)"));
-		if(pickedPath.isEmpty())
-			return;
-		exportViaTarget(ensureZipSuffix(pickedPath), true);
-	}
-#else
 	const QString defaultName = QDir::home().filePath("vcmi-saves.zip");
 	QString outPath = QFileDialog::getSaveFileName(this, tr("Export saves"), defaultName, tr("Zip archives (*.zip)"));
 	if(outPath.isEmpty())
@@ -317,6 +367,12 @@ void AboutProjectView::on_pushButtonExportSaves_clicked()
 
 void AboutProjectView::on_pushButtonExportLogs_clicked()
 {
+#if defined(VCMI_MOBILE)
+	const int action = chooseMobileLogArchiveAction(this);
+	if(action != shareArchiveAction && action != QDialogButtonBox::Save)
+		return;
+#endif
+
 	QDir tempDir(ui->lineEditTempDir->text());
 	const QString outPath = chooseLogArchivePath(this);
 	if(outPath.isEmpty())
@@ -401,9 +457,14 @@ void AboutProjectView::on_pushButtonExportLogs_clicked()
 
 	// On mobile platforms, let user choose between share and saving to selected destination.
 #if defined(VCMI_MOBILE)
-	handleMobileLogArchiveDestination(this, outPath);
+	handleMobileLogArchiveDestination(this, outPath, action);
 #else
 	// desktop: notify user and do not auto-send
-	EnhancedMessageBox::acknowledge(this, tr("Success"), tr("Logs saved to %1, please send them to the developers").arg(Helper::getRealPath(outPath)));
+	const QString message = tr(
+		"<p>The log archive was saved successfully.</p>"
+		"<p><b>Location</b><br><code>%1</code></p>"
+		"<p>You can attach this archive when reporting a problem to the VCMI developers.</p>"
+	).arg(Helper::getRealPath(outPath).toHtmlEscaped());
+	EnhancedMessageBox::acknowledge(this, tr("Logs saved"), message);
 #endif
 }

@@ -282,7 +282,7 @@ void FirstLaunchView::on_pushButtonDataCopyHelp_clicked()
 		"</ul>"
 		"<p>You can select either the main game folder or its <b>Data</b> folder. If you select <b>Data</b>, "
 		"VCMI also imports the neighboring <b>Maps</b> and <b>Mp3</b> folders when they are present.</p>"
-		"<p><b>Two-CD editions</b></p>"
+		"<p><b>Two‑CD editions</b></p>"
 		"<p>This option cannot import the two raw discs directly. First use the installer on CD 1 to create one game folder. "
 		"Then open the <code>Heroes3/Data</code> folder on CD 2 and copy these files into the <b>Data</b> folder of that installation:</p>"
 		"<ul>"
@@ -348,7 +348,7 @@ void FirstLaunchView::on_pushButtonDemoHelp_clicked()
 		"It uses the official Linux demo released by Loki Software on January 26, 2000 and is based on Heroes of Might and Magic III: The Restoration of Erathia.</p>"
 		"<p><b>Available content</b></p>"
 		"<ul>"
-		"<li>One single-player scenario: <b>Dead and Buried</b></li>"
+		"<li>One single‑player scenario: <b>Dead and Buried</b></li>"
 		"</ul>"
 		"<p><b>Limitations</b></p>"
 		"<ul>"
@@ -1269,7 +1269,7 @@ void FirstLaunchView::loadModPresets()
 		{
 			"hota",
 			QT_TRANSLATE_NOOP("FirstLaunchView", "Horn of the Abyss"),
-			QT_TRANSLATE_NOOP("FirstLaunchView", "A polished fan-made expansion that adds Cove, Factory and Bulwark towns, new campaigns, heroes, artifacts, map objects, Interference and Runes skills, balance fixes and new terrains while staying faithful to Heroes III")
+			QT_TRANSLATE_NOOP("FirstLaunchView", "A polished fan‑made expansion that adds Cove, Factory and Bulwark towns, new campaigns, heroes, artifacts, map objects, Interference and Runes skills, balance fixes and new terrains while staying faithful to Heroes III")
 		},
 		{
 			"wake-of-gods",
@@ -1279,7 +1279,7 @@ void FirstLaunchView::loadModPresets()
 		{
 			"tides-of-war",
 			QT_TRANSLATE_NOOP("FirstLaunchView", "Tides of War"),
-			QT_TRANSLATE_NOOP("FirstLaunchView", "A feature-rich expansion that broadens gameplay with an alternative unit for each of the 9 standard towns, plus new neutral creatures, creature banks, skills and spells")
+			QT_TRANSLATE_NOOP("FirstLaunchView", "A feature‑rich expansion that broadens gameplay with an alternative unit for each of the 9 standard towns, plus new neutral creatures, creature banks, skills and spells")
 		},
 		{
 			"fallen-of-the-depth",
@@ -1289,7 +1289,7 @@ void FirstLaunchView::loadModPresets()
 		{
 			"tears-of-ashan",
 			QT_TRANSLATE_NOOP("FirstLaunchView", "Tears of Ashan"),
-			QT_TRANSLATE_NOOP("FirstLaunchView", "A fan-made expansion inspired by Heroes V that adds alternate creature upgrades, Light and Dark Magic, Gating, a higher secondary skill cap and redesigned Conflux gameplay to Heroes III")
+			QT_TRANSLATE_NOOP("FirstLaunchView", "A fan‑made expansion inspired by Heroes V that adds alternate creature upgrades, Light and Dark Magic, Gating, a higher secondary skill cap and redesigned Conflux gameplay to Heroes III")
 		}
 	};
 }

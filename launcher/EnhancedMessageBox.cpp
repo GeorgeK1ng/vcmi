@@ -68,6 +68,52 @@ EnhancedMessageBox::EnhancedMessageBox(QWidget * parent, const QString & title, 
 	setAttribute(Qt::WA_TranslucentBackground);
 	ui->titleLabel->setTextFormat(Qt::PlainText);
 	ui->titleLabel->setText(title);
+	configureButtons(buttons, defaultButton, customButtons);
+
+#ifdef VCMI_MOBILE
+	// A child overlay avoids native dialog decorations, which differ between Android
+	// versions and can leave opaque corners around a translucent top-level window.
+	if(parent && parent->window())
+		setParent(parent->window(), Qt::Widget);
+	setAttribute(Qt::WA_NoMousePropagation);
+	ui->verticalLayout->setAlignment(ui->contentPanel, Qt::AlignCenter);
+#endif
+	ensurePolished();
+	ui->contentPanel->ensurePolished();
+	ui->textBrowser->ensurePolished();
+	ui->textBrowser->setHtml(html);
+
+	const QRect available = screen()->availableGeometry();
+	const QSize dialogSize = calculateDialogSize(available, html);
+
+#ifdef VCMI_MOBILE
+	ui->contentPanel->setFixedSize(dialogSize);
+	if(parentWidget())
+	{
+		setGeometry(parentWidget()->rect());
+		parentWidget()->installEventFilter(this);
+	}
+	else
+		resize(dialogSize);
+#else
+	setFixedSize(dialogSize);
+#endif
+
+#ifndef VCMI_MOBILE
+	QRect anchorGeometry = available;
+	if(parent && parent->window())
+		anchorGeometry = parent->window()->frameGeometry();
+
+	QRect dialogGeometry(QPoint(), size());
+	dialogGeometry.moveCenter(anchorGeometry.center());
+	const int centeredX = qBound(available.left(), dialogGeometry.left(), available.right() - width() + 1);
+	const int centeredY = qBound(available.top(), dialogGeometry.top(), available.bottom() - height() + 1);
+	move(centeredX, centeredY);
+#endif
+}
+
+void EnhancedMessageBox::configureButtons(Buttons buttons, Button defaultButton, std::initializer_list<CustomButton> customButtons)
+{
 	ui->buttonBox->setStandardButtons(buttons);
 	connect(ui->buttonBox, &QDialogButtonBox::clicked, this, [this](QAbstractButton * button)
 	{
@@ -75,11 +121,13 @@ EnhancedMessageBox::EnhancedMessageBox(QWidget * parent, const QString & title, 
 		if(standardButton != QDialogButtonBox::NoButton)
 			done(standardButton);
 	});
+
 	for(const auto & button : customButtons)
 	{
 		auto * widget = ui->buttonBox->addButton(button.text, button.role);
 		connect(widget, &QPushButton::clicked, this, [this, result = button.result] { done(result); });
 	}
+
 	if(buttons.testFlag(QDialogButtonBox::Cancel))
 		escapeButton = QDialogButtonBox::Cancel;
 	else if(buttons.testFlag(QDialogButtonBox::No))
@@ -94,24 +142,12 @@ EnhancedMessageBox::EnhancedMessageBox(QWidget * parent, const QString & title, 
 		button->setDefault(true);
 		button->setFocus();
 	}
+}
 
-#ifdef VCMI_MOBILE
-	// A child overlay avoids native dialog decorations, which differ between Android
-	// versions and can leave opaque corners around a translucent top-level window.
-	if(parent && parent->window())
-		setParent(parent->window(), Qt::Widget);
-	setAttribute(Qt::WA_NoMousePropagation);
-	ui->verticalLayout->setAlignment(ui->contentPanel, Qt::AlignCenter);
-#endif
-	ensurePolished();
-	ui->contentPanel->ensurePolished();
-	ui->textBrowser->ensurePolished();
-
+QSize EnhancedMessageBox::calculateDialogSize(const QRect & available, const QString & html)
+{
 	const int browserDecorationWidth = ui->textBrowser->width() - ui->textBrowser->viewport()->width();
 	const int browserDecorationHeight = ui->textBrowser->height() - ui->textBrowser->viewport()->height();
-	ui->textBrowser->setHtml(html);
-
-	const QRect available = screen()->availableGeometry();
 	const int availableWidth = qMax(1, available.width() - 32);
 	const int maximumHeight = qMax(1, available.height() - 48);
 	const int dialogWidth = qMin(520, availableWidth);
@@ -142,30 +178,7 @@ EnhancedMessageBox::EnhancedMessageBox(QWidget * parent, const QString & title, 
 	const int layoutChromeHeight = dialogMargins.top() + dialogMargins.bottom() + 2 * panelFrameWidth + panelMargins.top() + panelMargins.bottom() + 2 * panelSpacing + headerHeight + ui->buttonBox->sizeHint().height();
 	const int dialogHeight = qMin(maximumHeight, layoutChromeHeight + documentHeight + browserDecorationHeight);
 
-#ifdef VCMI_MOBILE
-	ui->contentPanel->setFixedSize(dialogWidth, dialogHeight);
-	if(parentWidget())
-	{
-		setGeometry(parentWidget()->rect());
-		parentWidget()->installEventFilter(this);
-	}
-	else
-		resize(dialogWidth, dialogHeight);
-#else
-	setFixedSize(dialogWidth, dialogHeight);
-#endif
-
-#ifndef VCMI_MOBILE
-	QRect anchorGeometry = available;
-	if(parent && parent->window())
-		anchorGeometry = parent->window()->frameGeometry();
-
-	QRect dialogGeometry(QPoint(), size());
-	dialogGeometry.moveCenter(anchorGeometry.center());
-	const int centeredX = qBound(available.left(), dialogGeometry.left(), available.right() - width() + 1);
-	const int centeredY = qBound(available.top(), dialogGeometry.top(), available.bottom() - height() + 1);
-	move(centeredX, centeredY);
-#endif
+	return {dialogWidth, dialogHeight};
 }
 
 EnhancedMessageBox::~EnhancedMessageBox() = default;
@@ -199,9 +212,15 @@ int EnhancedMessageBox::run(QWidget * parent, const QString & title, const QStri
 	return result;
 }
 
-void EnhancedMessageBox::information(QWidget * parent, const QString & title, const QString & html, IconType icon, const QString & customIcon)
+QString EnhancedMessageBox::toHtml(const QString & text)
+{
+	return Qt::mightBeRichText(text) ? text : Qt::convertFromPlainText(text, Qt::WhiteSpaceNormal);
+}
+
+void EnhancedMessageBox::information(QWidget * parent, const QString & title, const QString & text, IconType icon, const QString & customIcon)
 {
 	QPointer<QWidget> safeParent(parent);
+	const QString html = toHtml(text);
 
 	MessageBoxCustom::showDialog(parent, [safeParent, title, html, icon, customIcon]()
 	{
@@ -218,7 +237,7 @@ void EnhancedMessageBox::showText(QWidget * parent, const QString & title, const
 int EnhancedMessageBox::choose(QWidget * parent, const QString & title, const QString & text, Buttons buttons, Button defaultButton,
 	std::initializer_list<CustomButton> customButtons, IconType icon)
 {
-	return run(parent, title, Qt::convertFromPlainText(text, Qt::WhiteSpaceNormal), icon, {}, buttons, defaultButton, customButtons);
+	return run(parent, title, toHtml(text), icon, {}, buttons, defaultButton, customButtons);
 }
 
 void EnhancedMessageBox::acknowledge(QWidget * parent, const QString & title, const QString & text)

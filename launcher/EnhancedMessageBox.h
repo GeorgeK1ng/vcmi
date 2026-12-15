@@ -9,8 +9,8 @@
 
 #pragma once
 
-#include <memory>
 #include <initializer_list>
+#include <memory>
 
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -51,8 +51,11 @@ private:
 
 	EnhancedMessageBox(QWidget * parent, const QString & title, const QString & html, IconType icon, const QString & customIcon,
 		Buttons buttons, Button defaultButton, std::initializer_list<CustomButton> customButtons);
+	void configureButtons(Buttons buttons, Button defaultButton, std::initializer_list<CustomButton> customButtons);
+	QSize calculateDialogSize(const QRect & available, const QString & html);
 	static int run(QWidget * parent, const QString & title, const QString & html, IconType icon, const QString & customIcon,
 		Buttons buttons, Button defaultButton, std::initializer_list<CustomButton> customButtons = {});
+	static QString toHtml(const QString & text);
 	static void releaseButton(QAbstractButton * button);
 	static QString iconResource(IconType icon, const QString & customIcon);
 	bool eventFilter(QObject * watched, QEvent * event) override;
@@ -61,7 +64,7 @@ private:
 public:
 	~EnhancedMessageBox() override;
 
-	static void information(QWidget * parent, const QString & title, const QString & html, IconType icon = IconType::Help, const QString & customIcon = QString());
+	static void information(QWidget * parent, const QString & title, const QString & text, IconType icon = IconType::Help, const QString & customIcon = QString());
 	static void showText(QWidget * parent, const QString & title, const QString & text, IconType icon = IconType::Information);
 	static int choose(QWidget * parent, const QString & title, const QString & text, Buttons buttons,
 		Button defaultButton = QDialogButtonBox::NoButton, std::initializer_list<CustomButton> customButtons = {}, IconType icon = IconType::Help);

@@ -1033,7 +1033,7 @@ void CSettingsView::on_buttonPhysicalKeyboardSettings_clicked()
 		const auto choice = EnhancedMessageBox::choose(this, tr("Open keyboard settings"),
 			tr("Choose which Android keyboard settings to open."), QDialogButtonBox::Cancel, QDialogButtonBox::Cancel,
 			{{Physical, tr("Physical keyboard"), QDialogButtonBox::ActionRole},
-			 {OnScreen, tr("On-screen keyboard"), QDialogButtonBox::ActionRole}});
+			 {OnScreen, tr("On‑screen keyboard"), QDialogButtonBox::ActionRole}});
 		if(choice == Physical || choice == OnScreen)
 			Helper::openKeyboardSettings(choice == Physical ? KeyboardSettings::Physical : KeyboardSettings::OnScreen);
 	}

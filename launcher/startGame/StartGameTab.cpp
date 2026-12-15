@@ -118,12 +118,10 @@ void StartGameTab::refreshState()
 
 	refreshGameData();
 	refreshUpdateStatus();
+	refreshTranslation(Helper::getMainWindow()->getTranslationStatus());
 
 	if (!demoActive)
-	{
-		refreshTranslation(Helper::getMainWindow()->getTranslationStatus());
 		refreshMods();
-	}
 
 	refreshPresets();
 
@@ -266,10 +264,10 @@ void StartGameTab::refreshMods()
 	ui->labelChronicles->setVisible(!demoDataPresent && chroniclesMods.size() != chroniclesCount);
 	ui->buttonChroniclesHelp->setVisible(!demoDataPresent && chroniclesMods.size() != chroniclesCount);
 
-#ifdef VCMI_ANDROID
-	bool canInstallHD = false; // TODO: HD import on android
+#ifdef VCMI_MOBILE
+	const bool canInstallHD = false; // TODO: HD import on Android and iOS
 #else
-	bool canInstallHD = !Helper::getMainWindow()->getModView()->isInstalledHd();
+	const bool canInstallHD = !Helper::getMainWindow()->getModView()->isInstalledHd();
 #endif
 	ui->buttonInstallHdEdition->setVisible(!demoDataPresent && canInstallHD);
 	ui->buttonInstallHdEditionHelp->setVisible(!demoDataPresent && canInstallHD);
@@ -522,7 +520,7 @@ void StartGameTab::on_buttonDemoDataHelp_clicked()
 			"with the official Mac demo of Heroes of Might and Magic III Complete released on January 12, 2001 to provide broader VCMI compatibility.</p>"
 			"<p><b>Available content</b></p>"
 			"<ul>"
-			"<li>One single-player scenario: <b>Dead and Buried</b></li>"
+			"<li>One single‑player scenario: <b>Dead and Buried</b></li>"
 			"<li>The map editor is available</li>"
 			"<li>Mods can be installed and enabled</li>"
 			"<li>Multiplayer is available</li>"
@@ -542,7 +540,7 @@ void StartGameTab::on_buttonDemoDataHelp_clicked()
 		"It uses the official Linux demo released by Loki Software on January 26, 2000 and is based on Heroes of Might and Magic III: The Restoration of Erathia.</p>"
 		"<p><b>Available content</b></p>"
 		"<ul>"
-		"<li>One single-player scenario: <b>Dead and Buried</b></li>"
+		"<li>One single‑player scenario: <b>Dead and Buried</b></li>"
 		"</ul>"
 		"<p><b>Limitations</b></p>"
 		"<ul>"
@@ -626,7 +624,7 @@ void StartGameTab::on_buttonChroniclesHelp_clicked()
 		"<p><b>Installed chapters:</b> %1 of %2</p>"
 		"<p><b>Recommended for all eight chapters</b></p>"
 		"<p>If you own every chapter, download the "
-		"<a href=\"https://www.gog.com/downloads/heroes_chronicles_all_chapters/en1installer0\">Heroes Chronicles all-in-one installer</a>. "
+		"<a href=\"https://www.gog.com/downloads/heroes_chronicles_all_chapters/en1installer0\">Heroes Chronicles all‑in‑one installer</a>. "
 		"The link works when you are signed in to GOG.com in your web browser.</p>"
 		"<p><b>Installing individual chapters</b></p>"
 		"<ol>"
@@ -647,7 +645,7 @@ void StartGameTab::on_buttonMissingSoundtrackHelp_clicked()
 		"<p>Heroes III music files were not found.</p>"
 		"<p>You can continue playing, but music will not be available.</p>"
 		"<p><b>How to restore music</b></p>"
-		"<p>Re-import data from a complete Heroes III installation or manually copy the missing <code>.mp3</code> files into the VCMI data directory.</p>"
+		"<p>Re‑import data from a complete Heroes III installation or manually copy the missing <code>.mp3</code> files into the VCMI data directory.</p>"
 	);
 	EnhancedMessageBox::information(this, ui->labelMissingSoundtrack->text(), message);
 }
@@ -657,9 +655,9 @@ void StartGameTab::on_buttonMissingVideoHelp_clicked()
 	QString message = tr(
 		"<p>VCMI could not find or read the required Heroes III video content. "
 		"The <code>VIDEO.VID</code> file may be missing, incomplete or corrupted.</p>"
-		"<p>You can continue playing, but in-game cinematics will not be available.</p>"
+		"<p>You can continue playing, but in‑game cinematics will not be available.</p>"
 		"<p><b>How to restore videos</b></p>"
-		"<p>Re-import data from a complete Heroes III installation or manually copy a valid <code>VIDEO.VID</code> file into the VCMI data directory.</p>"
+		"<p>Re‑import data from a complete Heroes III installation or manually copy a valid <code>VIDEO.VID</code> file into the VCMI data directory.</p>"
 		);
 	EnhancedMessageBox::information(this, ui->labelMissingVideo->text(), message);
 }
@@ -687,7 +685,7 @@ void StartGameTab::on_buttonMissingCampaignsHelp_clicked()
 		"<p>The Armageddon's Blade campaign files were not found.</p>"
 		"<p>VCMI will continue to work normally, but the Armageddon's Blade campaigns will not be available.</p>"
 		"<p><b>How to restore the campaigns</b></p>"
-		"<p>Re-import data from Heroes III Complete or manually copy the missing campaign files from a complete Heroes III installation into the VCMI data directory.</p>"
+		"<p>Re‑import data from Heroes III Complete or manually copy the missing campaign files from a complete Heroes III installation into the VCMI data directory.</p>"
 	);
 	EnhancedMessageBox::information(this, ui->labelMissingCampaigns->text(), message);
 }
