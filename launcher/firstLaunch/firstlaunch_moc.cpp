@@ -1297,7 +1297,6 @@ void FirstLaunchView::loadModPresets()
 void FirstLaunchView::createModPresetWidgets()
 {
 	requiredPresetGroup = std::make_unique<QButtonGroup>();
-	requiredTranslationGroup = std::make_unique<QButtonGroup>();
 	int row = 2;
 	for(auto & preset : modPresets)
 	{
@@ -1351,17 +1350,12 @@ void FirstLaunchView::modPresetUpdate()
 	bool translationExists = !findTranslationModName().isEmpty();
 	auto * mainWindow = dynamic_cast<MainWindow *>(QApplication::activeWindow());
 	const bool nativeLanguage = mainWindow && mainWindow->getTranslationStatus() == ETranslationStatus::NATIVE_LANGUAGE;
-	if(nativeLanguage)
-		requiredTranslationGroup->removeButton(ui->buttonPresetLanguage);
-	else
-	{
+	if(!nativeLanguage)
 		ui->buttonPresetLanguage->setChecked(true);
-		requiredTranslationGroup->addButton(ui->buttonPresetLanguage);
-	}
 
 	ui->labelPresetLanguageDescr->setVisible(translationExists);
 	ui->buttonPresetLanguage->setVisible(translationExists);
-	ui->labelPresetLanguageDescr->setText(nativeLanguage ? tr("Installs an improved version of your existing Heroes III translation with text corrections, expanded translations and other language improvements") : tr("Play Heroes III in your preferred language"));
+	ui->labelPresetLanguageDescr->setText(nativeLanguage ? tr("Installs an improved version of your existing Heroes III translation with text corrections, expanded translations and other language improvements") : tr("Translates Heroes III into your preferred language. You can continue without it, but the game may remain untranslated or only partially translated"));
 
 	bool canTrans  = checkCanInstallTranslation();
 	bool canInstallPreset = false;
