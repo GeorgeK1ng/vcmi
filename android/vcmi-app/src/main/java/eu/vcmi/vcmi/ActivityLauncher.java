@@ -9,10 +9,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.SystemClock;
 import android.provider.DocumentsContract;
 import android.provider.Settings;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
@@ -47,6 +49,11 @@ public class ActivityLauncher extends org.qtproject.qt5.android.bindings.QtActiv
 
     // set from the Qt thread, so it must not be cached by the UI thread
     private volatile boolean gamepadStartEnabled = false;
+
+    private static final float GAMEPAD_AXIS_THRESHOLD = 0.5f;
+    private static final long GAMEPAD_REPEAT_DELAY_MS = 150;
+    private int activeGamepadDirection = KeyEvent.KEYCODE_UNKNOWN;
+    private long lastGamepadDirectionTime = 0;
 
     @Override
     public void onCreate(@Nullable final Bundle savedInstanceState)
@@ -154,16 +161,27 @@ public class ActivityLauncher extends org.qtproject.qt5.android.bindings.QtActiv
     }
 
     /**
-     * SDL can't read gamepads from a Qt activity, so the launcher relies on the key events Android delivers here
+     * Normalize gamepad input to Android TV remote keys understood by the Qt launcher.
+     * SDL can't read gamepads while the Qt activity is active.
      */
     @Override
     public boolean dispatchKeyEvent(final KeyEvent event)
     {
-        if (event.getAction() == KeyEvent.ACTION_DOWN && isGamepadStartButton(event))
+        if (!event.isFromSource(InputDevice.SOURCE_GAMEPAD))
+            return super.dispatchKeyEvent(event);
+
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_START && gamepadStartEnabled)
         {
-            onLaunchGameBtnPressed();
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0)
+                onLaunchGameBtnPressed();
             return true;
         }
+
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_A)
+            return dispatchMappedGamepadKey(event, KeyEvent.KEYCODE_DPAD_CENTER);
+
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_B)
+            return dispatchMappedGamepadKey(event, KeyEvent.KEYCODE_BACK);
 
         return super.dispatchKeyEvent(event);
     }
@@ -173,16 +191,75 @@ public class ActivityLauncher extends org.qtproject.qt5.android.bindings.QtActiv
         gamepadStartEnabled = enabled;
     }
 
-    private boolean isGamepadStartButton(final KeyEvent event)
+    private boolean dispatchMappedGamepadKey(final KeyEvent event, final int keyCode)
     {
-        if (!gamepadStartEnabled)
-            return false;
+        final KeyEvent mappedEvent = new KeyEvent(
+            event.getDownTime(), event.getEventTime(), event.getAction(), keyCode,
+            event.getRepeatCount(), event.getMetaState(), event.getDeviceId(), event.getScanCode(),
+            event.getFlags(), InputDevice.SOURCE_DPAD);
+        return super.dispatchKeyEvent(mappedEvent);
+    }
 
-        if (!event.isFromSource(InputDevice.SOURCE_GAMEPAD))
-            return false;
+    @Override
+    public boolean dispatchGenericMotionEvent(final MotionEvent event)
+    {
+        if (!event.isFromSource(InputDevice.SOURCE_JOYSTICK) || event.getAction() != MotionEvent.ACTION_MOVE)
+            return super.dispatchGenericMotionEvent(event);
 
-        final int keyCode = event.getKeyCode();
-        return keyCode == KeyEvent.KEYCODE_BUTTON_A || keyCode == KeyEvent.KEYCODE_BUTTON_START;
+        float horizontal = event.getAxisValue(MotionEvent.AXIS_HAT_X);
+        float vertical = event.getAxisValue(MotionEvent.AXIS_HAT_Y);
+        if (Math.abs(horizontal) < GAMEPAD_AXIS_THRESHOLD && Math.abs(vertical) < GAMEPAD_AXIS_THRESHOLD)
+        {
+            horizontal = event.getAxisValue(MotionEvent.AXIS_X);
+            vertical = event.getAxisValue(MotionEvent.AXIS_Y);
+        }
+
+        final int direction = gamepadDirection(horizontal, vertical);
+        updateGamepadDirection(direction, event.getDeviceId());
+        return true;
+    }
+
+    private int gamepadDirection(final float horizontal, final float vertical)
+    {
+        if (Math.max(Math.abs(horizontal), Math.abs(vertical)) < GAMEPAD_AXIS_THRESHOLD)
+            return KeyEvent.KEYCODE_UNKNOWN;
+
+        if (Math.abs(horizontal) > Math.abs(vertical))
+            return horizontal < 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
+
+        return vertical < 0 ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN;
+    }
+
+    private void updateGamepadDirection(final int direction, final int deviceId)
+    {
+        final long now = SystemClock.uptimeMillis();
+        if (direction == activeGamepadDirection && direction != KeyEvent.KEYCODE_UNKNOWN)
+        {
+            if (now - lastGamepadDirectionTime >= GAMEPAD_REPEAT_DELAY_MS)
+            {
+                dispatchGamepadDirection(direction, KeyEvent.ACTION_DOWN, deviceId, 1, now);
+                lastGamepadDirectionTime = now;
+            }
+            return;
+        }
+
+        if (activeGamepadDirection != KeyEvent.KEYCODE_UNKNOWN)
+            dispatchGamepadDirection(activeGamepadDirection, KeyEvent.ACTION_UP, deviceId, 0, now);
+
+        activeGamepadDirection = direction;
+        if (direction != KeyEvent.KEYCODE_UNKNOWN)
+        {
+            dispatchGamepadDirection(direction, KeyEvent.ACTION_DOWN, deviceId, 0, now);
+            lastGamepadDirectionTime = now;
+        }
+    }
+
+    private void dispatchGamepadDirection(final int keyCode, final int action, final int deviceId, final int repeatCount, final long eventTime)
+    {
+        final KeyEvent keyEvent = new KeyEvent(
+            eventTime, eventTime, action, keyCode, repeatCount, 0, deviceId, 0, 0,
+            InputDevice.SOURCE_DPAD);
+        super.dispatchKeyEvent(keyEvent);
     }
 
     public void onLaunchGameBtnPressed()

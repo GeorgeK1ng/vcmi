@@ -13,6 +13,13 @@
 
 #include <QDir>
 
+#ifdef VCMI_ANDROID
+#include <QAbstractItemView>
+#include <QAbstractSlider>
+#include <QComboBox>
+#include <QLineEdit>
+#endif
+
 #include "../lib/CConfigHandler.h"
 #include "../lib/CConsoleHandler.h"
 #include "../lib/VCMIDirs.h"
@@ -28,6 +35,66 @@
 #include "modManager/modstatecontroller.h"
 #ifndef VCMI_MOBILE
 #include "gamepadHandler.h"
+#endif
+
+#ifdef VCMI_ANDROID
+namespace
+{
+class AndroidTvNavigation final : public QObject
+{
+	static void moveFocus(QWidget * focused, bool backwards)
+	{
+		QKeyEvent tabEvent(QEvent::KeyPress, Qt::Key_Tab, backwards ? Qt::ShiftModifier : Qt::NoModifier);
+		QCoreApplication::sendEvent(focused, &tabEvent);
+	}
+
+	bool eventFilter(QObject * watched, QEvent * event) override
+	{
+		if(event->type() != QEvent::KeyPress)
+			return QObject::eventFilter(watched, event);
+
+		auto * focused = qobject_cast<QWidget *>(watched);
+		if(!focused || focused != QApplication::focusWidget())
+			return QObject::eventFilter(watched, event);
+
+		const int key = static_cast<QKeyEvent *>(event)->key();
+		const bool backwards = key == Qt::Key_Left || key == Qt::Key_Up;
+		const bool forwards = key == Qt::Key_Right || key == Qt::Key_Down;
+		if(!backwards && !forwards)
+			return QObject::eventFilter(watched, event);
+
+		if(auto * view = qobject_cast<QAbstractItemView *>(focused))
+		{
+			const QModelIndex current = view->currentIndex();
+			const int rowCount = view->model() ? view->model()->rowCount(current.parent()) : 0;
+			if((key == Qt::Key_Up && current.row() > 0) || (key == Qt::Key_Down && current.row() + 1 < rowCount))
+				return QObject::eventFilter(watched, event);
+		}
+		else if(qobject_cast<QAbstractSlider *>(focused) || qobject_cast<QLineEdit *>(focused))
+		{
+			if(key == Qt::Key_Left || key == Qt::Key_Right)
+				return QObject::eventFilter(watched, event);
+		}
+		else if(auto * comboBox = qobject_cast<QComboBox *>(focused))
+		{
+			if(comboBox->view()->isVisible()
+				|| (key == Qt::Key_Up && comboBox->currentIndex() > 0)
+				|| (key == Qt::Key_Down && comboBox->currentIndex() + 1 < comboBox->count()))
+				return QObject::eventFilter(watched, event);
+		}
+
+		moveFocus(focused, backwards);
+		return true;
+	}
+
+public:
+	explicit AndroidTvNavigation(QObject * parent)
+		: QObject(parent)
+	{
+		qApp->installEventFilter(this);
+	}
+};
+}
 #endif
 
 void MainWindow::load()
@@ -96,7 +163,15 @@ MainWindow::MainWindow(QWidget * parent)
 	updateTranslation(); // load translation
 
 	ui->setupUi(this);
+
 	ui->setupView->setMainWindow(this);
+
+#ifdef VCMI_ANDROID
+	new AndroidTvNavigation(this);
+#endif
+	Helper::enableScrollBySwiping(ui->scrollAreaMainNavigation);
+	ScrollIndicatorController::install(ui->scrollAreaMainNavigation);
+
 
 #ifndef VCMI_MOBILE
 	connect(qApp, &QGuiApplication::screenRemoved, this, [this](QScreen *)
