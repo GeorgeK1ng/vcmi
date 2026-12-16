@@ -10,6 +10,7 @@ import android.os.IBinder;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -35,6 +36,7 @@ public class VcmiSDLActivity extends SDLActivity
     Messenger mServiceMessenger = null;
     boolean mIsServerServiceBound;
     private View mProgressBar;
+    private TvRemoteCursorController tvRemoteCursorController;
 
     private ServiceConnection mServerServiceConnection = new ServiceConnection()
     {
@@ -104,11 +106,21 @@ public class VcmiSDLActivity extends SDLActivity
         mLayout = layout;
 
         setContentView(outerLayout);
+        tvRemoteCursorController = new TvRemoteCursorController(this, mSurface);
 
         VcmiSDLActivity.this.setWindowStyle(true); // set fullscreen
 
         Notifications.createChannels(this);
         startService(new Intent(this, ClientBackgroundService.class));
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(final KeyEvent event)
+    {
+        if (tvRemoteCursorController != null && tvRemoteCursorController.dispatchKeyEvent(event))
+            return true;
+
+        return super.dispatchKeyEvent(event);
     }
 
     @Override
@@ -136,6 +148,9 @@ public class VcmiSDLActivity extends SDLActivity
     @Override
     protected void onPause()
     {
+        if (tvRemoteCursorController != null)
+            tvRemoteCursorController.releasePressedButton();
+
         Notifications.setForeground(this, false);
         super.onPause();
     }
