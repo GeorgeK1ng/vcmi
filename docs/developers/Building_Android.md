@@ -57,7 +57,9 @@ Building for Android is a 2-step process. First, native C++ code is compiled to 
 
 This is a traditional CMake project, you can build it from command line or some IDE. You're not required to pass any custom options (except Conan toolchain file), defaults are already good.
 
-The Java code (located in the `android` directory of the repo) will be built automatically after the native code using the `androiddeployqt` tool. APK will appear in `<build dir>/android-build/vcmi-app/build/outputs/apk/<build configuration>` directory.
+The Java code (located in the `android` directory of the repo) will be built automatically after the native code using the `androiddeployqt` tool. APK will appear in `<base dir>/vcmi-app/build/outputs/apk/<build configuration>` directory where `<base dir>` is:
+- `<build dir>/launcher` if building with Qt 6 or later
+- `<build dir>` if building with Qt 5
 
 ### Building and running in Qt Creator
 
@@ -180,7 +182,7 @@ After the build Qt Creator may show dialog "Found some build errors in current t
 Requirements:
 
 1. Set `JAVA_HOME` environment variable pointing to your JDK installation
-2. Set `ANDROID_HOME` environment variable pointing to your Android SDK installation or pass `-D ANDROID_SDK=...` to the CMake *configure* invocation
+2. Set `ANDROID_HOME` environment variable pointing to your Android SDK installation or pass `-D ANDROID_SDK_ROOT=...` to the CMake *configure* invocation
 
 - to build just APK (the usual use case): pass `--target build_apk` to the CMake *build* invocation
 - to build AAB and APK: pass `--target build_aab` to the CMake *build* invocation
