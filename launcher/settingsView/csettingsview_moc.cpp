@@ -227,6 +227,7 @@ public:
 void CSettingsView::loadSettings()
 {
 	ui->groupBoxUpdates->setVisible(UpdateChecker::isEnabled());
+	ui->groupBoxAppearance->setVisible(Helper::isSystemAppearanceSupported());
 
 #ifdef VCMI_MOBILE
 	ui->labelCursorType->setText(tr("Show cursor"));
@@ -344,6 +345,7 @@ void CSettingsView::loadSettings()
 void CSettingsView::loadToggleButtonSettings()
 {
 	setCheckbuttonState(ui->buttonShowIntro, settings["video"]["showIntro"].Bool());
+	setCheckbuttonState(ui->buttonUseSystemAppearance, settings["launcher"]["useSystemAppearance"].Bool());
 	setCheckbuttonState(ui->buttonAllowPortrait, settings["video"]["allowPortrait"].Bool());
 	setCheckbuttonState(ui->buttonCheckRepositoriesOnStartup, settings["launcher"]["autoCheckRepositories"].Bool());
 	setCheckbuttonState(ui->buttonUpdateOnStartup, settings["launcher"]["updateOnStartup"].Bool());
@@ -757,7 +759,7 @@ void CSettingsView::updateSettingsColumnWidths()
 	static constexpr int maximumControlAreaWidth = 360;
 	const QList<QList<QGridLayout *>> layoutsByPage =
 	{
-		{ui->gridLayoutgroupBoxLanguage, ui->gridLayoutgroupBoxStartup, ui->gridLayoutgroupBoxSavedGames},
+		{ui->gridLayoutgroupBoxLanguage, ui->gridLayoutgroupBoxAppearance, ui->gridLayoutgroupBoxStartup, ui->gridLayoutgroupBoxSavedGames},
 		{ui->gridLayoutScreen, ui->gridLayoutgroupBoxRendering, ui->gridLayoutgroupBoxInterface},
 		{ui->gridLayoutgroupBoxSound},
 		{
@@ -1081,6 +1083,14 @@ void CSettingsView::on_buttonShowIntro_toggled(bool value)
 	updateCheckbuttonText(ui->buttonShowIntro);
 }
 
+void CSettingsView::on_buttonUseSystemAppearance_toggled(bool value)
+{
+	Settings node = settings.write["launcher"]["useSystemAppearance"];
+	node->Bool() = value;
+	updateCheckbuttonText(ui->buttonUseSystemAppearance);
+	Helper::setSystemAppearanceEnabled(value);
+}
+
 void CSettingsView::on_buttonAllowPortrait_toggled(bool value)
 {
 	Settings node = settings.write["video"]["allowPortrait"];
@@ -1214,6 +1224,12 @@ void CSettingsView::changeEvent(QEvent *event)
 		Languages::fillLanguages(ui->comboBoxLanguage, false);
 		loadToggleButtonSettings();
 		updateSliderLabels();
+	}
+	else if(event->type() == QEvent::PaletteChange)
+	{
+		for(auto it = helpLabelOwners.cbegin(); it != helpLabelOwners.cend(); ++it)
+			if(it.key() == it.value())
+				updateHelpLabelPreview(it.key());
 	}
 	QWidget::changeEvent(event);
 }

@@ -528,6 +528,56 @@ QStackedWidget#settingsStackedWidget QComboBox {
                </widget>
               </item>
               <item>
+               <widget class="QGroupBox" name="groupBoxAppearance">
+                <property name="title">
+                 <string>Appearance</string>
+                </property>
+                <layout class="QGridLayout" name="gridLayoutgroupBoxAppearance" columnstretch="0,1,1,1,1,2" columnminimumwidth="240,0,0,0,0,0">
+                 <item row="0" column="0">
+                  <widget class="QLabel" name="labelUseSystemAppearance">
+                   <property name="buddy">
+                    <cstring>buttonUseSystemAppearance</cstring>
+                   </property>
+                   <property name="text">
+                    <string>System appearance</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item row="0" column="1">
+                  <widget class="QToolButton" name="buttonUseSystemAppearance">
+                   <property name="toolTip">
+                    <string>Follow the system light or dark appearance.</string>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>120</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>120</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="text">
+                    <string/>
+                   </property>
+                   <property name="checkable">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
                <widget class="QGroupBox" name="groupBoxStartup">
                 <property name="title">
                  <string>Startup</string>

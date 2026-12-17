@@ -57,6 +57,7 @@ private slots:
 	void on_spinBoxNetworkPort_valueChanged(int arg1);
 	void on_buttonSaveBeforeVisit_toggled(bool value);
 	void on_buttonShowIntro_toggled(bool value);
+	void on_buttonUseSystemAppearance_toggled(bool value);
 	void on_buttonAllowPortrait_toggled(bool value);
 	void on_buttonCheckRepositoriesOnStartup_toggled(bool value);
 	void on_buttonUpdateOnStartup_toggled(bool value);

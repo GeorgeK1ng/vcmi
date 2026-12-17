@@ -20,6 +20,16 @@
 #include <QScroller>
 #include <QFileDialog>
 
+#if !defined(VCMI_IOS) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+#ifdef VCMI_WINDOWS
+#include <QOperatingSystemVersion>
+#endif
+#include <QStyleHints>
+#ifdef VCMI_ANDROID
+#include <QStyleFactory>
+#endif
+#endif
+
 #ifdef VCMI_ANDROID
 #	include "android/androidutils.h"
 #	if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
@@ -63,6 +73,56 @@ static QString safeEncode(QString uri)
 
 namespace Helper
 {
+#ifndef VCMI_IOS
+#if defined(VCMI_ANDROID) && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+namespace
+{
+QString androidDefaultStyle;
+
+void setAndroidSystemAppearanceEnabled(bool enabled)
+{
+	if(androidDefaultStyle.isEmpty())
+		androidDefaultStyle = qApp->style()->objectName();
+
+	qApp->styleHints()->setColorScheme(enabled ? Qt::ColorScheme::Unknown : Qt::ColorScheme::Light);
+
+	// Android's native widget style hard-codes light control colors. Fusion uses
+	// the current Qt color scheme consistently for every widget instead.
+	if(auto * style = QStyleFactory::create(enabled ? QStringLiteral("Fusion") : androidDefaultStyle))
+		qApp->setStyle(style);
+}
+}
+#endif
+
+bool isSystemAppearanceSupported()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0) && (defined(VCMI_WINDOWS) || defined(VCMI_ANDROID) || defined(VCMI_MAC))
+#ifdef VCMI_WINDOWS
+	return QOperatingSystemVersion::current() >= QOperatingSystemVersion::Windows10_1903;
+#else
+	return true;
+#endif
+#else
+	return false;
+#endif
+}
+
+void setSystemAppearanceEnabled(bool enabled)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0) && (defined(VCMI_WINDOWS) || defined(VCMI_ANDROID) || defined(VCMI_MAC))
+	if(!isSystemAppearanceSupported())
+		return;
+#ifdef VCMI_ANDROID
+	setAndroidSystemAppearanceEnabled(enabled);
+#else
+	qApp->styleHints()->setColorScheme(enabled ? Qt::ColorScheme::Unknown : Qt::ColorScheme::Light);
+#endif
+#else
+	Q_UNUSED(enabled);
+#endif
+}
+#endif
+
 void loadSettings()
 {
 	settings.init("config/settings.json", "vcmi:settings");

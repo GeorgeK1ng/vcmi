@@ -735,7 +735,8 @@
 				"ignoreSslErrors",
 				"updateOnStartup",
 				"updateConfigUrl",
-				"trackClipboardState"
+				"trackClipboardState",
+				"useSystemAppearance"
 			],
 			"properties" : {
 				"defaultRepositoryEnabled" : {
@@ -777,6 +778,10 @@
 				"updateOnStartup" : {
 					"type" : "boolean",
 					"default" : true
+				},
+				"useSystemAppearance" : {
+					"type" : "boolean",
+					"default" : false
 				},
 				"updateConfigUrl" : {
 					"type" : "string",

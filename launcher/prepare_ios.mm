@@ -8,7 +8,9 @@
  *
  */
 #include "StdInc.h"
+#include "helper.h"
 #include "prepare_p.h"
+#include "../ios/iOS_utils.h"
 
 #import <UIKit/UIKit.h>
 
@@ -16,6 +18,14 @@
 
 namespace
 {
+bool followSystemAppearance = false;
+
+void applyAppearance(UIWindow * window)
+{
+	if(iOS_utils::isOsVersionAtLeast(13))
+		window.overrideUserInterfaceStyle = followSystemAppearance ? UIUserInterfaceStyleUnspecified : UIUserInterfaceStyleLight;
+}
+
 UIInterfaceOrientationMask swizzled_supportedInterfaceOrientations(id __unused self, SEL __unused _cmd)
 {
 	if(UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad)
@@ -30,6 +40,7 @@ void prepareIos()
 {
 	id __block observer = [NSNotificationCenter.defaultCenter addObserverForName:UIWindowDidBecomeKeyNotification object:nil queue:nil usingBlock:^(NSNotification * _Nonnull notification) {
 		[NSNotificationCenter.defaultCenter removeObserver:observer];
+		applyAppearance((UIWindow *)notification.object);
 
 		UIViewController * rootVc = [notification.object rootViewController];
 		auto sel = @selector(supportedInterfaceOrientations);
@@ -40,5 +51,21 @@ void prepareIos()
 		if(@available(iOS 16.0, *))
 			[rootVc setNeedsUpdateOfSupportedInterfaceOrientations];
 	}];
+}
+
+}
+
+namespace Helper
+{
+bool isSystemAppearanceSupported()
+{
+	return iOS_utils::isOsVersionAtLeast(13);
+}
+
+void setSystemAppearanceEnabled(bool enabled)
+{
+	followSystemAppearance = enabled;
+	for(UIWindow * window in UIApplication.sharedApplication.windows)
+		applyAppearance(window);
 }
 }

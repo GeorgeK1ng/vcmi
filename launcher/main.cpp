@@ -9,11 +9,13 @@
  */
 #include "StdInc.h"
 #include "EnhancedMessageBox.h"
+#include "helper.h"
 #include "main.h"
 #include "mainwindow_moc.h"
 #include "prepare.h"
 
 #include "../lib/VCMIDirs.h"
+#include "../lib/CConfigHandler.h"
 #include "../vcmiqt/InputEventHelper.h"
 
 #include <QApplication>
@@ -72,6 +74,7 @@ int MAIN_EXPORT main(int argc, char * argv[])
 #endif
 
 	launcher::prepare();
+	Helper::setSystemAppearanceEnabled(settings["launcher"]["useSystemAppearance"].Bool());
 
 #ifdef VCMI_ANDROID
 	if (qgetenv("VCMI_LAUNCH_MAP_EDITOR") == "1")
