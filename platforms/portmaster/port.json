@@ -1,0 +1,29 @@
+{
+    "version": 2,
+    "name": "vcmi.zip",
+    "items": [
+        "VCMI.sh",
+        "vcmi/"
+    ],
+    "items_opt": null,
+    "attr": {
+        "title": "VCMI - Open Heroes 3",
+        "desc": "VCMI is an open-source engine for Heroes III, offering new and extended possibilities. To use VCMI, you need to own the original data files.",
+        "inst": "Copy the GOG installer, both original CDs, or installed game files to ports/vcmi. See the included instructions for details.",
+        "genres": [
+            "rpg",
+            "strategy"
+        ],
+        "porter": [
+            "kloptops",
+            "VCMI Team"
+        ],
+        "image": {},
+        "rtr": false,
+        "runtime": null,
+        "reqs": [],
+        "arch": [
+            "aarch64"
+        ]
+    }
+}

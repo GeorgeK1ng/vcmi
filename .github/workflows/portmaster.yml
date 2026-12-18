@@ -48,12 +48,14 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" out
 
       - name: Create archive
-        run: tar -C out -czf vcmi-portmaster-aarch64.tar.gz portmaster
+        run: |
+          cd out/portmaster
+          zip -r ../../vcmi.zip VCMI.sh vcmi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: vcmi-portmaster-aarch64-${{ github.sha }}
-          path: vcmi-portmaster-aarch64.tar.gz
+          path: vcmi.zip
           if-no-files-found: error
           retention-days: 14

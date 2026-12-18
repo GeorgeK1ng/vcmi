@@ -3,7 +3,7 @@ FROM ghcr.io/monkeyx-net/portmaster-build-templates/portmaster-builder:aarch64-l
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential ca-certificates gcc-10 g++-10 git wget \
+        build-essential ca-certificates gcc-10 g++-10 git innoextract unshield wget \
         libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev \
         libbz2-dev libicu-dev libluajit-5.1-dev liblzma-dev libminizip-dev \
         libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev \
