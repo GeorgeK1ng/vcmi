@@ -86,6 +86,13 @@ void shareFile(const std::string & filePath)
 	UIActivityViewController *controller = [[UIActivityViewController alloc] initWithActivityItems:items applicationActivities:nil];
 
 	UIViewController *root = UIApplication.sharedApplication.keyWindow.rootViewController;
+	UIPopoverPresentationController *popover = controller.popoverPresentationController;
+	if (popover != nil)
+	{
+		popover.sourceView = root.view;
+		popover.sourceRect = root.view.bounds;
+	}
+
 	if (root.presentedViewController != nil)
 		[root.presentedViewController presentViewController:controller animated:YES completion:nil];
 	else

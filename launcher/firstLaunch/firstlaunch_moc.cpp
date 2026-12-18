@@ -17,6 +17,7 @@
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/texts/Languages.h"
+#include "../../lib/ScopeGuard.h"
 #include "../../lib/VCMIDirs.h"
 #include "../../lib/filesystem/Filesystem.h"
 #include "../../vcmiqt/MessageBox.h"
@@ -976,6 +977,7 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 		{
 			return; // should not happen - but avoid deleting wrong folder in any case
 		}
+		auto removeTemporaryFiles = vstd::makeScopeGuard([path = tempDir.absolutePath()]() { QDir(path).removeRecursively(); });
 
 		logGlobal->info("Using '%s' as temporary directory", tempDir.path().toStdString());
 
@@ -987,7 +989,6 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 		if(!Helper::performNativeCopy(filePathExe, tmpFileExe))
 		{
 			EnhancedMessageBox::information(this, tr("Failed to prepare installer"), tr("VCMI could not copy the selected installer to its temporary directory. Check that the file is accessible and that enough storage space is available."), EnhancedMessageBox::IconType::Error);
-			tempDir.removeRecursively();
 			return;
 		}
 
@@ -997,7 +998,6 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 			if(!err.isEmpty())
 			{
 				EnhancedMessageBox::information(this, tr("Invalid file selected"), err, EnhancedMessageBox::IconType::Error);
-				tempDir.removeRecursively();
 				return;
 			}
 		}
@@ -1005,7 +1005,6 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 		if(!Helper::performNativeCopy(filePathBin, tmpFileBin))
 		{
 			EnhancedMessageBox::information(this, tr("Failed to prepare installer"), tr("VCMI could not copy the selected installer data to its temporary directory. Check that the file is accessible and that enough storage space is available."), EnhancedMessageBox::IconType::Error);
-			tempDir.removeRecursively();
 			return;
 		}
 
@@ -1015,7 +1014,6 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 			if(!err.isEmpty())
 			{
 				EnhancedMessageBox::information(this, tr("Invalid data file"), err, EnhancedMessageBox::IconType::Error);
-				tempDir.removeRecursively();
 				return;
 			}
 		}
@@ -1045,7 +1043,6 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 
 		if(!alive)
 		{
-			tempDir.removeRecursively();
 			return;
 		}
 
@@ -1070,7 +1067,6 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 			}
 			else
 				EnhancedMessageBox::information(this, tr("Heroes III data not found"), tr("The selected files do not contain Heroes III data."), EnhancedMessageBox::IconType::Error);
-			tempDir.removeRecursively();
 			return;
 		}
 
@@ -1085,7 +1081,7 @@ void FirstLaunchView::extractGogDataAsync(QString filePathBin, QString filePathE
 		if(!alive)
 			return;
 
-		if(performCopyFlow(tempDir.path(), overlay.data(), true))
+		if(performCopyFlow(tempDir.path(), overlay.data(), false))
 			activateTabModPreset();
 	});
 #endif

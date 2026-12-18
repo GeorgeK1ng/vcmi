@@ -42,7 +42,9 @@ bool ChroniclesExtractor::createTempDir()
 
 void ChroniclesExtractor::removeTempDir()
 {
-	tempDir.removeRecursively();
+	QDir parentDir = tempDir;
+	if(parentDir.cdUp() && tempDir.removeRecursively())
+		QDir().rmdir(parentDir.absolutePath());
 }
 
 std::vector<int> ChroniclesExtractor::getChronicleNo()

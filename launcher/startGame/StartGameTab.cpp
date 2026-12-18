@@ -471,6 +471,10 @@ void StartGameTab::on_buttonImportFiles_clicked()
 
 		Helper::getMainWindow()->switchToModsTab();
 		importPreparedFiles(stageUnreadableFiles(files));
+
+		QDir userDataDir(pathToQString(VCMIDirs::get().userDataPath()));
+		QDir(userDataDir.filePath("tmp/import-cache")).removeRecursively();
+		QDir().rmdir(userDataDir.filePath("tmp"));
 	};
 
 	// iOS can't display modal dialogs when called directly on button press
