@@ -10,13 +10,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libsquish-dev libsqlite3-dev ninja-build zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
+ENV CC=gcc-10
+ENV CXX=g++-10
+
 ARG BOOST_VERSION=1.88.0
 ARG BOOST_DIR=boost_1_88_0
 RUN wget -q "https://archives.boost.io/release/${BOOST_VERSION}/source/${BOOST_DIR}.tar.gz" -O /tmp/boost.tar.gz \
     && tar -xzf /tmp/boost.tar.gz -C /tmp \
     && cd "/tmp/${BOOST_DIR}" \
     && ./bootstrap.sh --prefix=/usr/local \
-    && ./b2 -j"$(nproc)" cxxstd=20 link=shared runtime-link=shared threading=multi \
+    && ./b2 -j"$(nproc)" toolset=gcc-10 cxxstd=20 link=shared runtime-link=shared threading=multi \
         --with-filesystem --with-iostreams --with-program_options install \
     && rm -rf /tmp/boost.tar.gz "/tmp/${BOOST_DIR}"
 
@@ -29,9 +32,6 @@ RUN wget -q "https://github.com/oneapi-src/oneTBB/archive/refs/tags/v${TBB_VERSI
     && cmake --build /tmp/tbb/build --target install --parallel "$(nproc)" \
     && rm -rf /tmp/tbb /tmp/tbb.tar.gz \
     && ldconfig
-
-ENV CC=gcc-10
-ENV CXX=g++-10
 
 WORKDIR /vcmi
 CMD ["bash", "CI/build_portmaster.sh"]
