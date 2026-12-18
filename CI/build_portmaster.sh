@@ -12,7 +12,7 @@ cmake --build --preset portmaster-release --parallel "$(nproc)"
 
 mkdir -p "$package_dir/bin" "$package_dir/libs/AI"
 
-for executable in vcmibuilder vcmiclient vcmiserver; do
+for executable in vcmiclient vcmiserver; do
     install -m 755 "$build_dir/bin/$executable" "$package_dir/bin/$executable"
 done
 
