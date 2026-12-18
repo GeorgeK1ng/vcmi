@@ -1,0 +1,59 @@
+name: PortMaster
+
+on:
+  push:
+    branches:
+      - handheld
+      - develop
+      - master
+      - beta
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-aarch64:
+    name: Build aarch64
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build PortMaster toolchain
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/BuildPortmaster-aarch64.dockerfile
+          load: true
+          tags: vcmi-portmaster-builder:aarch64
+          cache-from: type=gha,scope=portmaster-aarch64
+          cache-to: type=gha,mode=max,scope=portmaster-aarch64
+
+      - name: Build VCMI
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/vcmi" \
+            vcmi-portmaster-builder:aarch64
+          sudo chown -R "$(id -u):$(id -g)" out
+
+      - name: Create archive
+        run: tar -C out -czf vcmi-portmaster-aarch64.tar.gz portmaster
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vcmi-portmaster-aarch64-${{ github.sha }}
+          path: vcmi-portmaster-aarch64.tar.gz
+          if-no-files-found: error
+          retention-days: 14
