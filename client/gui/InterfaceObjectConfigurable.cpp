@@ -412,6 +412,8 @@ std::shared_ptr<CToggleButton> InterfaceObjectConfigurable::buildToggleButton(co
 		assert(imgOrder.size() >= 4);
 		button->setImageOrder(imgOrder[0].Integer(), imgOrder[1].Integer(), imgOrder[2].Integer(), imgOrder[3].Integer());
 	}
+	if(!config["redrawParent"].isNull())
+		button->setRedrawParent(config["redrawParent"].Bool());
 	loadToggleButtonCallback(button, config["callback"]);
 	loadButtonHotkey(button, config["hotkey"]);
 	return button;
@@ -630,6 +632,8 @@ std::shared_ptr<CTextInput> InterfaceObjectConfigurable::buildTextInput(const Js
 		result->setText(config["text"].String()); //for input field raw string is taken
 	if(!config["callback"].isNull())
 		result->setCallback(callbacks_string.at(config["callback"].String()));
+	if(!config["focus"].isNull() && !config["focus"].Bool())
+		result->removeFocus();
 	return result;
 }
 
@@ -794,7 +798,12 @@ std::shared_ptr<CIntObject> InterfaceObjectConfigurable::buildWidget(JsonNode co
 	auto type = config["type"].String();
 	auto buildIterator = builders.find(type);
 	if(buildIterator != builders.end())
-		return (buildIterator->second)(config);
+	{
+		auto result = (buildIterator->second)(config);
+		if(result && !config["visible"].isNull())
+			result->setEnabled(config["visible"].Bool());
+		return result;
+	}
 
 	logGlobal->error("Builder with type %s is not registered", type);
 	return nullptr;

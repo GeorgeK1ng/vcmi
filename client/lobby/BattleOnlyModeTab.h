@@ -82,6 +82,8 @@ private:
 	std::shared_ptr<CButton> buttonReset;
 	std::shared_ptr<BattleOnlyModeHeroSelector> heroSelector1;
 	std::shared_ptr<BattleOnlyModeHeroSelector> heroSelector2;
+	std::shared_ptr<CButton> playerFlag1;
+	std::shared_ptr<CButton> playerFlag2;
 
 	ColorRGBA disabledColor;
 	ColorRGBA boxColor;
@@ -91,10 +93,13 @@ private:
 	void update();
 	void setTerrainButtonText();
 	void selectTerrain();
+	void swapPlayers();
+	void updatePlayerFlags();
 	void reset();
 public:
 	BattleOnlyModeTab();
 	void applyStartInfo(std::shared_ptr<BattleOnlyModeStartInfo> si);
+	void updateInfoCard();
 	void startBattle();
 	void setStartButtonEnabled();
 };

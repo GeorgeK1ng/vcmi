@@ -884,7 +884,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": "%d week",
 	"vcmi.optionsTab.simturns.weeks.2": "%d weken",
 	"vcmi.optionsTab.simturnsAI.help": "{Gelijktijdige AI-beurten}\nExperimentele optie. Hiermee kunnen AI-spelers tegelijk met een menselijke speler handelen wanneer gelijktijdige beurten zijn ingeschakeld.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Experimentele) gelijktijdige AI-beurten",
+	"vcmi.optionsTab.simturnsAI.hover": "Gelijktijdige AI-beurten (Experimentele)",
 	"vcmi.optionsTab.simturnsMax.help": "Speel gelijktijdig gedurende een bepaald aantal dagen of totdat je contact hebt met een andere speler.",
 	"vcmi.optionsTab.simturnsMax.hover": "Hoogstens gedurende",
 	"vcmi.optionsTab.simturnsMin.help": "Speel gelijktijdig gedurende een bepaald aantal dagen. Contact tussen spelers gedurende deze periode is geblokkeerd.",

@@ -944,7 +944,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d hafta",
 	"vcmi.optionsTab.simturns.weeks.2": " %d hafta",
 	"vcmi.optionsTab.simturnsAI.help": "{Eşzamanlı YZ Turları}\nDeneysel seçenek. Eşzamanlı turlar etkinleştirildiğinde YZ oyuncularının insan oyuncularla aynı anda hareket etmesine izin verir.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Deneysel) Eşzamanlı YZ Turu",
+	"vcmi.optionsTab.simturnsAI.hover": "Eşzamanlı YZ Turu (Deneysel)",
 	"vcmi.optionsTab.simturnsMax.help": "Belirtilen gün sayısı boyunca veya başka bir oyuncuyla temas kurana kadar aynı anda oynayın.",
 	"vcmi.optionsTab.simturnsMax.hover": "En fazla",
 	"vcmi.optionsTab.simturnsMin.help": "Belirtilen gün sayısı boyunca aynı anda oynayın. Bu süre zarfında oyuncular arasındaki iletişim engellenir.",

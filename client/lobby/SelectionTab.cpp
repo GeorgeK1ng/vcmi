@@ -52,27 +52,27 @@
 #include "../../lib/json/JsonUtils.h"
 #include "../../lib/json/JsonNode.h"
 
-class SearchTextInput : public CTextInput
+class SelectionSearchInput final : public CTextInput
 {
-	std::function<void(EShortcut)> shortcutCallback;
+	std::function<void(bool)> focusCallback;
 
-public:
-	SearchTextInput(const Rect & position, std::function<void(EShortcut)> shortcutCallback)
-		: CTextInput(position, FONT_MEDIUM, ETextAlignment::CENTER, false)
-		, shortcutCallback(std::move(shortcutCallback))
-	{}
-
-	bool captureThisKey(EShortcut key) override
+	void onFocusGot() override
 	{
-		return hasFocus() && (key == EShortcut::GLOBAL_BACKSPACE || key == EShortcut::GLOBAL_CANCEL || key == EShortcut::ADVENTURE_SEARCH);
+		CTextInput::onFocusGot();
+		focusCallback(true);
 	}
 
-	void keyPressed(EShortcut key) override
+	void onFocusLost() override
 	{
-		if(key == EShortcut::GLOBAL_BACKSPACE)
-			CTextInput::keyPressed(key);
-		else
-			shortcutCallback(key);
+		CTextInput::onFocusLost();
+		focusCallback(false);
+	}
+
+public:
+	SelectionSearchInput(const Rect & area, std::function<void(bool)> callback)
+		: CTextInput(area, FONT_MEDIUM, ETextAlignment::CENTER, false)
+		, focusCallback(std::move(callback))
+	{
 	}
 };
 
@@ -109,26 +109,6 @@ public:
 			else
 				label->disable();
 		}
-	}
-};
-
-class SelectionTabConfigurable : public InterfaceObjectConfigurable
-{
-public:
-	explicit SelectionTabConfigurable(SelectionTab & owner)
-		: InterfaceObjectConfigurable()
-	{
-		addCallback("toggleSearch", [&owner](int enabled)
-		{
-			owner.toggleSearch(enabled != 0);
-		});
-
-		build(JsonNode(JsonPath::builtin("config/widgets/selectionTab.json")));
-	}
-
-	std::shared_ptr<CToggleButton> searchButton() const
-	{
-		return widget<CToggleButton>("buttonSearch");
 	}
 };
 
@@ -228,13 +208,12 @@ SelectionTab::SelectionTab(ESelectionScreen Type)
 
 	if(tabType != ESelectionScreen::campaignList)
 	{
-		background = std::make_shared<CPicture>(ImagePath::builtin("SCSELBCK.bmp"), ENGINE->isRoeData() ? 36 : 0, 6);
-		pos = background->pos;
+		scenarioTabConfigurable = std::make_shared<ScenarioTabConfigurable>(*this);
+		addChild(scenarioTabConfigurable.get(), false);
+
 		inputName = std::make_shared<CTextInput>(inputNameRect, Point(-32, -25), ImagePath::builtin("GSSTRIP.bmp"));
 		inputName->setFilterFilename();
 
-		scenarioTabConfigurable = std::make_shared<ScenarioTabConfigurable>(*this);
-		addChild(scenarioTabConfigurable.get(), false);
 		if(ENGINE->isRoeData())
 		{
 			if(auto group = scenarioTabConfigurable->mapSizeFilterGroup())
@@ -242,7 +221,15 @@ SelectionTab::SelectionTab(ESelectionScreen Type)
 			if(auto label = scenarioTabConfigurable->mapSizeFilterLabel())
 				label->moveBy(Point(-18, 0));
 		}
+		else if(auto group = scenarioTabConfigurable->mapSizeFilterGroup(); group && group->buttons.size() > 5)
+		{
+			// Extended Lobby replaces the standard five map-size filters with a
+			// full-width row. Align it with the standard controls vertically.
+			group->moveBy(Point(0, 5));
+		}
 		scenarioTabConfigurable->setMapSizeLabelVisible(!CResourceHandler::get()->existsResource(AnimationPath::builtin("SCGTBUT.DEF")));
+		if(enableUiEnhancements)
+			listHeaderBackground = std::make_shared<CPicture>(ImagePath::builtin("ScenarioSelectionTable.png"), 21, 117);
 
 		std::array xpos = {23, 55, 88, 121, 306, 339};
 		if(ENGINE->isRoeData())
@@ -258,11 +245,11 @@ SelectionTab::SelectionTab(ESelectionScreen Type)
 			if(criteria == _name)
 				criteria = generalSortingBy;
 
-			buttonsSortBy.push_back(std::make_shared<CButton>(Point(xpos[i], 86), AnimationPath::builtin(sortIconNames[i]), LIBRARY->generaltexth->zelp[107 + i], std::bind(&SelectionTab::sortBy, this, criteria), sortShortcuts[i]));
+			buttonsSortBy.push_back(std::make_shared<CButton>(Point(xpos[i], enableUiEnhancements ? 119 : 86), AnimationPath::builtin(sortIconNames[i]), LIBRARY->generaltexth->zelp[107 + i], std::bind(&SelectionTab::sortBy, this, criteria), sortShortcuts[i]));
 		}
 	}
 
-	positionsToShow = 18;
+	positionsToShow = enableUiEnhancements ? 17 : 18;
 	std::string tabTitle;
 	std::string tabTitleDelete;
 	std::string searchTextID;
@@ -279,22 +266,34 @@ SelectionTab::SelectionTab(ESelectionScreen Type)
 		searchTextID = "vcmi.lobby.search.savedGames";
 		break;
 	case ESelectionScreen::saveGame:
-		positionsToShow = 16;
+		positionsToShow = enableUiEnhancements ? 15 : 16;
 		tabTitle = "{" + LIBRARY->generaltexth->translate("core.arraytxt.231") + "}";
 		searchTextID = "vcmi.lobby.search.savedGames";
 		break;
 	case ESelectionScreen::campaignList:
+	{
+		positionsToShow = 18;
 		tabTitle = "{" + LIBRARY->generaltexth->allTexts[726] + "}";
 		searchTextID = "vcmi.lobby.search.campaigns";
 		setRedrawParent(true); // we use parent background so we need to make sure it's will be redrawn too
 		pos.w = parent->pos.w;
 		pos.h = parent->pos.h;
-		pos.x += 3;
-		pos.y += 6;
+		// CampaignSelectionBackground is cropped from CAMCUST by (4, 7).
+		// Keep the complete tab in the same local coordinate system as the image.
+		pos.x -= 1;
+		pos.y -= 1;
 
-		buttonsSortBy.push_back(std::make_shared<CButton>(Point(23, 86), AnimationPath::builtin("CamCusM.DEF"), CButton::tooltip(), std::bind(&SelectionTab::sortBy, this, _numOfMaps), EShortcut::MAPS_SORT_MAPS));
-		buttonsSortBy.push_back(std::make_shared<CButton>(Point(55, 86), AnimationPath::builtin("CamCusL.DEF"), CButton::tooltip(), std::bind(&SelectionTab::sortBy, this, _name), EShortcut::MAPS_SORT_NAME));
+		if(enableUiEnhancements)
+			listHeaderBackground = std::make_shared<CPicture>(ImagePath::builtin("CampaignSelectionTable.png"), 21, 86);
+
+		// Match the generated campaign table at x=22. The original buttons were
+		// two pixels to its left, which displaced the complete header visually.
+		auto sortByMapCount = std::make_shared<CButton>(Point(23, 88), AnimationPath::builtin("CamCusM.DEF"), CButton::tooltip(), std::bind(&SelectionTab::sortBy, this, _numOfMaps), EShortcut::MAPS_SORT_MAPS);
+		auto sortByCampaignName = std::make_shared<CButton>(Point(55, 88), AnimationPath::builtin("CamCusL.DEF"), CButton::tooltip(), std::bind(&SelectionTab::sortBy, this, _name), EShortcut::MAPS_SORT_NAME);
+		buttonsSortBy.push_back(sortByMapCount);
+		buttonsSortBy.push_back(sortByCampaignName);
 		break;
+	}
 	default:
 		assert(0);
 		break;
@@ -302,19 +301,53 @@ SelectionTab::SelectionTab(ESelectionScreen Type)
 
 	if(enableUiEnhancements)
 	{
-		selectionTabConfigurable = std::make_shared<SelectionTabConfigurable>(*this);
-		addChild(selectionTabConfigurable.get(), false);
-		buttonSearch = selectionTabConfigurable->searchButton();
-		if(buttonSearch)
-			initializeSearch(searchTextID);
+		const int narrowOffset = ENGINE->isRoeData() ? 36 : 0;
+		const int searchWidgetLeft = tabType == ESelectionScreen::campaignList ? 21 : 21 - (ENGINE->isRoeData() ? 3 : 0);
+		const int searchWidgetRight = 390 - narrowOffset;
+		const int searchWidgetTop = tabType == ESelectionScreen::campaignList ? 47 : 85;
+		const Rect searchWidgetArea(searchWidgetLeft, searchWidgetTop, searchWidgetRight - searchWidgetLeft, 29);
+		const Rect searchTextInputArea(49, searchWidgetTop + 2, 312 - narrowOffset, 25);
+		const auto searchBoxImage = tabType == ESelectionScreen::campaignList ? "CampaignSearchBox.png" : ENGINE->isRoeData() ? "ScenarioSearchBoxRoe.png" : "ScenarioSearchBox.png";
+		const JsonNode searchBoxConfig(JsonPath::builtin("config/widgets/selectionSearchBox.json"));
+		const auto & searchIconConfig = searchBoxConfig["searchIcon"];
+		const Point searchIconOffset(searchIconConfig["offset"]["x"].Integer(), searchIconConfig["offset"]["y"].Integer());
+		const Point searchIconSize(searchIconConfig["size"]["x"].Integer(), searchIconConfig["size"]["y"].Integer());
 
-		auto sortByDate = std::make_shared<CButton>(Point(371 - (ENGINE->isRoeData() ? 36 : 0), 85), AnimationPath::builtin("selectionTabSortDate"), CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.lobby.sortDate")), std::bind(&SelectionTab::sortBy, this, ESortBy::_changeDate), EShortcut::MAPS_SORT_CHANGEDATE);
-		sortByDate->setOverlay(std::make_shared<CPicture>(ImagePath::builtin("lobby/selectionTabSortDate")));
+		searchWidgetBackground = std::make_shared<CPicture>(ImagePath::builtin(searchBoxImage), searchWidgetArea.x, searchWidgetArea.y);
+		searchWidgetIcon = std::make_shared<CPicture>(ImagePath::builtin(searchIconConfig["image"].String()), searchWidgetArea.topLeft() + searchIconOffset);
+		searchWidgetIcon->scaleTo(searchIconSize);
+		searchDescription = std::make_shared<CLabel>(searchTextInputArea.center().x, searchTextInputArea.center().y, FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, LIBRARY->generaltexth->translate(searchTextID));
+
+		searchInput = std::make_shared<SelectionSearchInput>(searchTextInputArea, [this](bool focused)
+		{
+			searchDescription->setEnabled(!focused && searchInput->getText().empty());
+		});
+		searchInput->setColor(Colors::WHITE);
+		searchClearButton = std::make_shared<CButton>(Point(searchWidgetRight - 27, searchWidgetTop + 2), AnimationPath::builtin("lobby/deleteButtonGenerated"), CButton::tooltip(), [this]()
+		{
+			searchInput->setText("");
+			updateSearchFilter("");
+			searchInput->removeFocus();
+		});
+		searchClearButton->setEnabled(false);
+		searchInput->setCallback([this](const std::string & text)
+		{
+			updateSearchFilter(text);
+		});
+
+		const int sortByDateY = tabType == ESelectionScreen::campaignList ? 87 : 118;
+		// CAMCUSL is 316px wide and starts at x=55, after the same one-pixel
+		// structural gap used by Scenario Selection. Its right edge is therefore
+		// x=371, exactly where the calendar starts; the slider remains at x=373.
+		const int sortByDateX = tabType == ESelectionScreen::campaignList ? 371 : 371 - narrowOffset;
+		auto sortByDate = std::make_shared<CButton>(Point(sortByDateX, sortByDateY), AnimationPath::builtin("selectionTabSortDate"), CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.lobby.sortDate")), std::bind(&SelectionTab::sortBy, this, ESortBy::_changeDate), EShortcut::MAPS_SORT_CHANGEDATE);
+		auto sortByDateIcon = std::make_shared<CPicture>(ImagePath::builtin("lobby/selectionTabSortDate"));
+		sortByDate->setOverlay(sortByDateIcon);
 		buttonsSortBy.push_back(sortByDate);
 
 		if(tabType == ESelectionScreen::loadGame)
 		{
-			buttonDeleteMode = std::make_shared<CToggleButton>(Point(367 - (ENGINE->isRoeData() ? 36 : 0), 18), AnimationPath::builtin("lobby/deleteButton"), CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.lobby.deleteMode")), [this, tabTitle, tabTitleDelete](bool selected){
+			buttonDeleteMode = std::make_shared<CToggleButton>(Point(363 - (ENGINE->isRoeData() ? 36 : 0), 23), AnimationPath::builtin("lobby/deleteButtonGenerated"), CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.lobby.deleteMode")), [this, tabTitle, tabTitleDelete](bool selected){
 				deleteMode = selected;
 				if(deleteMode)
 					labelTabTitle->setText(tabTitleDelete);
@@ -325,7 +358,10 @@ SelectionTab::SelectionTab(ESelectionScreen Type)
 
 		if(tabType == ESelectionScreen::campaignList)
 		{
-			buttonCampaignSet = std::make_shared<CButton>(Point(262, 53), AnimationPath::builtin("GSPBUT2.DEF"), CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.selectionTab.campaignSets.help")), [this]{
+			// Keep the campaign-set selector out of the independently rendered
+			// search field. The right pane has a dedicated free row below its title.
+			// Align the campaign set selector with the right-hand campaign panels.
+			buttonCampaignSet = std::make_shared<CButton>(Point(409, 74), AnimationPath::builtin("GSPBUT2.DEF"), CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.selectionTab.campaignSets.help")), [this]{
 				std::vector<std::pair<si64, std::pair<std::string, std::string>>> namesWithIndex;
 				for (auto const & set : campaignSets.Struct())
 				{
@@ -363,11 +399,27 @@ SelectionTab::SelectionTab(ESelectionScreen Type)
 	}
 
 	for(int i = 0; i < positionsToShow; i++)
-		listItems.push_back(std::make_shared<ListItem>(Point(30, 129 + i * 25)));
+	{
+		const int listTop = enableUiEnhancements && tabType == ESelectionScreen::campaignList ? 130 : enableUiEnhancements ? 162 : 129;
+		// Campaign rows use the same x origin as their generated table. This also
+		// centers the folder glyph in the first column instead of leaving it 3 px left.
+		listItems.push_back(std::make_shared<ListItem>(Point(30, listTop + i * 25), enableUiEnhancements && tabType == ESelectionScreen::campaignList));
+	}
 
-	labelTabTitle = std::make_shared<CLabel>(205 - (ENGINE->isRoeData() ? 18 : 0), 28, FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, tabTitle);
-	const int sliderOffset = enableUiEnhancements ? 31 : 0;
-	slider = std::make_shared<CSlider>(Point(372 - (ENGINE->isRoeData() ? 36 : 0), 86 + sliderOffset), (tabType != ESelectionScreen::saveGame ? 480 : 430) - sliderOffset, std::bind(&SelectionTab::sliderMove, this, _1), positionsToShow, (int)curItems.size(), 0, Orientation::VERTICAL, CSlider::BLUE);
+	const int tabTitleY = tabType == ESelectionScreen::campaignList ? 31 : enableUiEnhancements ? 34 : 28;
+	labelTabTitle = std::make_shared<CLabel>(205 - (ENGINE->isRoeData() ? 18 : 0), tabTitleY, FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, tabTitle);
+	const bool compactEnhancedList = enableUiEnhancements && tabType != ESelectionScreen::campaignList;
+	// The enhanced scenario table starts three pixels above the historical
+	// slider alignment. Campaign selection keeps its independent geometry.
+	const int sliderOffset = compactEnhancedList ? 63 : 0;
+	const int sliderLengthReduction = compactEnhancedList ? 56 : 0;
+	const int sliderHorizontalOffset = compactEnhancedList ? 1 : 0;
+	const int sliderX = tabType == ESelectionScreen::campaignList ? 373 : 372 + sliderHorizontalOffset - (ENGINE->isRoeData() ? 36 : 0);
+	const int sliderY = tabType == ESelectionScreen::campaignList ? 118 : 86 + sliderOffset;
+	// End the campaign slider one pixel above the generated table's bottom
+	// frame, just like the enhanced Scenario Selection slider.
+	const int campaignSliderReduction = tabType == ESelectionScreen::campaignList ? 31 : 0;
+	slider = std::make_shared<CSlider>(Point(sliderX, sliderY), (tabType != ESelectionScreen::saveGame ? 480 : 430) - sliderLengthReduction - campaignSliderReduction, std::bind(&SelectionTab::sliderMove, this, _1), positionsToShow, (int)curItems.size(), 0, Orientation::VERTICAL, CSlider::BLUE);
 	slider->setPanningStep(24);
 	slider->setInertiaEnabled(true);
 
@@ -563,6 +615,12 @@ void SelectionTab::clickReleased(const Point & cursorPosition)
 
 void SelectionTab::keyPressed(EShortcut key)
 {
+	if(key == EShortcut::ADVENTURE_SEARCH && searchInput)
+	{
+		searchInput->giveFocus();
+		return;
+	}
+
 	int moveBy = 0;
 	switch(key)
 	{
@@ -730,74 +788,6 @@ void SelectionTab::filter(int size, bool selectFirst)
 	}
 }
 
-void SelectionTab::initializeSearch(const std::string & searchTextID)
-{
-	const Rect searchRect(49, 18, 312 - (ENGINE->isRoeData() ? 36 : 0), 20);
-	const std::string searchText = LIBRARY->generaltexth->translate(searchTextID);
-	searchDescription = std::make_shared<CLabel>(searchRect.center().x, searchRect.center().y, FONT_MEDIUM, ETextAlignment::CENTER, Colors::YELLOW, searchText);
-	searchDescription->disable();
-
-	searchInput = std::make_shared<SearchTextInput>(searchRect, [this](EShortcut key){
-		if(key == EShortcut::ADVENTURE_SEARCH)
-			buttonSearch->setSelected(!buttonSearch->isSelected());
-		else if(key == EShortcut::GLOBAL_CANCEL)
-		{
-			if(searchInput->getText().empty())
-			buttonSearch->setSelected(false);
-			else
-			{
-				auto selectedElement = getSelectedElement();
-				searchInput->setText("");
-				searchDescription->enable();
-				filter(-1);
-
-				auto selectedElementPosition = std::ranges::find(curItems, selectedElement);
-				if(selectedElementPosition != curItems.end())
-					selectAbs(selectedElementPosition - curItems.begin());
-			}
-		}
-	});
-	searchInput->setColor(Colors::YELLOW);
-	searchInput->setCallback([this](const std::string & text) {
-		searchDescription->setEnabled(text.empty());
-		std::shared_ptr<ElementInfo> selectedMap = getSelectedElement();
-		bool hideSelectedElement = !selectedMap || !checkNameFilter(selectedMap->name);
-		filter(-1, hideSelectedElement);
-		if(!hideSelectedElement)
-		{
-			auto it = find(curItems.begin(), curItems.end(), selectedMap);
-			if(it != curItems.end())
-				selectAbs(it - curItems.begin());
-		}
-	});
-	searchInput->disable();
-	buttonSearch->setHelp(CButton::tooltip("", searchText));
-}
-
-void SelectionTab::toggleSearch(bool enabled)
-{
-	if(enabled)
-	{
-		labelTabTitle->disable();
-		searchInput->enable();
-		searchDescription->setEnabled(searchInput->getText().empty());
-		searchInput->giveFocus();
-	}
-	else
-	{
-		auto selectedElement = getSelectedElement();
-		searchInput->setText("");
-		searchInput->disable();
-		searchDescription->disable();
-		labelTabTitle->enable();
-		filter(-1);
-
-		auto selectedElementPosition = std::ranges::find(curItems, selectedElement);
-		if(selectedElementPosition != curItems.end())
-			selectAbs(selectedElementPosition - curItems.begin());
-	}
-}
-
 void SelectionTab::sortBy(int criteria)
 {
 	if(criteria == sortingBy)
@@ -947,7 +937,9 @@ int SelectionTab::getLine(const Point & clickPos) const
 	else
 		maxPosY = 564;
 
-	int startingPos = 115;
+	// Enhanced scenario lists start below their extra filter controls, while the
+	// campaign table keeps the original body origin immediately below its header.
+	const int startingPos = enableUiEnhancements && tabType != ESelectionScreen::campaignList ? 146 : 115;
 	if(clickPos.y > startingPos && clickPos.y < maxPosY && clickPos.x > 22 && clickPos.x < 371)
 	{
 		line = (clickPos.y - startingPos) / 25; //which line
@@ -1068,6 +1060,22 @@ void SelectionTab::restoreLastSelection()
 		break;
 	case ESelectionScreen::saveGame:
 		selectNewestFile(true);
+	}
+}
+
+void SelectionTab::updateSearchFilter(const std::string & text)
+{
+	searchDescription->setEnabled(text.empty() && !searchInput->hasFocus());
+	searchClearButton->setEnabled(!text.empty());
+
+	auto selectedElement = getSelectedElement();
+	const bool hideSelectedElement = !selectedElement || !checkNameFilter(selectedElement->name);
+	filter(-1, hideSelectedElement);
+	if(!hideSelectedElement)
+	{
+		auto selectedElementPosition = std::ranges::find(curItems, selectedElement);
+		if(selectedElementPosition != curItems.end())
+			selectAbs(selectedElementPosition - curItems.begin());
 	}
 }
 
@@ -1236,12 +1244,24 @@ void SelectionTab::updateNames(size_t offset)
 	}
 }
 
-SelectionTab::ListItem::ListItem(Point position)
+SelectionTab::ListItem::ListItem(Point position, bool campaignEnhanced)
 	: CIntObject(LCLICK, position)
 {
 	OBJECT_CONSTRUCTION;
 	if(!ENGINE->isDemoData())
-		pictureEmptyLine = std::make_shared<CPicture>(ImagePath::builtin("camcust"), Rect(25, 121, 349, 26), -8, -14);
+	{
+		// Enhanced campaign rows already have a generated table background.
+		// Adding CAMCUST's folder panel here duplicates its right bevel and creates
+		// multiple vertical separators next to the slider.
+		if(!campaignEnhanced)
+		{
+			// Folder rows are 25 pixels high, just like the generated table grid.
+			// The historical 26px crop covered the table's bottom frame whenever
+			// the last visible entry was a folder. Starting the source crop one
+			// pixel earlier also aligns its name-column divider with the grid below.
+			pictureEmptyLine = std::make_shared<CPicture>(ImagePath::builtin("camcust"), Rect(24, 121, 349, 25), -8, -14);
+		}
+	}
 	labelName = std::make_shared<CLabel>(LABEL_POS_X - (ENGINE->isRoeData() ? 36 : 0), 0, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, "", 185);
 	labelName->setAutoRedraw(false);
 	labelAmountOfPlayers = std::make_shared<CLabel>(8 - (ENGINE->isRoeData() ? 3 : 0), 0, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
@@ -1253,9 +1273,9 @@ SelectionTab::ListItem::ListItem(Point position)
 	// FIXME: This -12 should not be needed, but for some reason CAnimImage displaced otherwise
 	iconFolder = std::make_shared<CPicture>(ImagePath::builtin("lobby/iconFolder.png"), -8, -12);
 	if(!ENGINE->isRoeData())
-		iconFormat = std::make_shared<CAnimImage>(AnimationPath::builtin("SCSELC.DEF"), 0, 0, 59, -12);
-	iconVictoryCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRVICT.DEF"), 0, 0, 277 - (ENGINE->isRoeData() ? 36 : 0), -12);
-	iconLossCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRLOSS.DEF"), 0, 0, 310 - (ENGINE->isRoeData() ? 36 : 0), -12);
+		iconFormat = std::make_shared<CAnimImage>(AnimationPath::builtin("SCSELC.DEF"), 0, 0, 58, -13);
+	iconVictoryCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRVICT.DEF"), 0, 0, 276 - (ENGINE->isRoeData() ? 36 : 0), -12);
+	iconLossCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRLOSS.DEF"), 0, 0, 309 - (ENGINE->isRoeData() ? 36 : 0), -12);
 }
 
 void SelectionTab::ListItem::updateItem(std::shared_ptr<ElementInfo> info, bool selected)

@@ -26,7 +26,6 @@ class IImage;
 class CAnimation;
 class CToggleButton;
 class ScenarioTabConfigurable;
-class SelectionTabConfigurable;
 
 enum ESortBy
 {
@@ -57,8 +56,6 @@ public:
 
 class SelectionTab : public CIntObject
 {
-	friend class SelectionTabConfigurable;
-
 	struct ListItem : public CIntObject
 	{
 		std::shared_ptr<CLabel> labelAmountOfPlayers;
@@ -73,7 +70,7 @@ class SelectionTab : public CIntObject
 
 		const int LABEL_POS_X = 184;
 
-		ListItem(Point position);
+		ListItem(Point position, bool campaignEnhanced);
 		void updateItem(std::shared_ptr<ElementInfo> info = {}, bool selected = false);
 	};
 	std::vector<std::shared_ptr<ListItem>> listItems;
@@ -163,20 +160,22 @@ public:
 	bool checkNameFilter(const std::string & fullstring) const;
 
 private:
-	std::shared_ptr<CPicture> background;
+	std::shared_ptr<CPicture> listHeaderBackground;
 	std::shared_ptr<CSlider> slider;
 	std::vector<std::shared_ptr<CButton>> buttonsSortBy;
 	std::shared_ptr<CLabel> labelTabTitle;
-	std::shared_ptr<CToggleButton> buttonSearch;
 	std::shared_ptr<CTextInput> searchInput;
 	std::shared_ptr<CLabel> searchDescription;
+	std::shared_ptr<CPicture> searchWidgetBackground;
+	std::shared_ptr<CPicture> searchWidgetIcon;
+	std::shared_ptr<CButton> searchClearButton;
+	void updateSearchFilter(const std::string & text);
 	ESelectionScreen tabType;
 	Rect inputNameRect;
 	int positionsToShow;
 
 	std::shared_ptr<CToggleButton> buttonDeleteMode;
 	std::shared_ptr<ScenarioTabConfigurable> scenarioTabConfigurable;
-	std::shared_ptr<SelectionTabConfigurable> selectionTabConfigurable;
 	bool deleteMode;
 
 	bool enableUiEnhancements;
@@ -184,8 +183,6 @@ private:
 
 	size_t getRequiredHumanPlayers() const;
 	bool isMapCompatibleWithLobbyPlayerCount(const ElementInfo & info) const;
-	void initializeSearch(const std::string & searchTextID);
-	void toggleSearch(bool enabled);
 	/// Absolute path of an entry, resolved on demand - too expensive to compute for every listed file
 	std::string getFullFileURI(const ElementInfo & item) const;
 

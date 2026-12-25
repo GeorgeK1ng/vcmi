@@ -1004,7 +1004,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d тиждень",
 	"vcmi.optionsTab.simturns.weeks.2": " %d тижні",
 	"vcmi.optionsTab.simturnsAI.help": "{Одночасні ходи ШІ}\nЕкспериментальна опція. Дозволяє гравцям-ШІ діяти одночасно с гравцями-людьми якщо одночасні ходи увімкнені.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Експериментально) Одночасні ходи ШІ",
+	"vcmi.optionsTab.simturnsAI.hover": "Одночасні ходи ШІ (Експериментально)",
 	"vcmi.optionsTab.simturnsMax.help": "Грати одночасно обрану кількість днів чи до першого контакту з іншим гравцем.",
 	"vcmi.optionsTab.simturnsMax.hover": "Щонайбільше",
 	"vcmi.optionsTab.simturnsMin.help": "Грати одночасно обрану кількість днів. Контакти між гравцями у цей період заблоковані.",

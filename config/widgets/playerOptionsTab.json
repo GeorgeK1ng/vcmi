@@ -5,7 +5,7 @@
 		{
 			"name": "background",
 			"type": "picture",
-			"image": "ADVOPTBK",
+			"image": "AdventureOptionsBackgroundClear",
 			"position": {"x": 0, "y": 6}
 		},
 
@@ -77,21 +77,21 @@
 		{
 			"type" : "dropDownTimers",
 			"name": "timerPresetSelector",
-			"position": {"x": 56, "y": 535},
+			"position": {"x": 53, "y": 533},
 			"dropDownPosition": {"x": 0, "y": -260}
 		},
 		{
 			"type" : "dropDownSimturns",
 			"name": "simturnsPresetSelector",
-			"position": {"x": 56, "y": 555},
+			"position": {"x": 53, "y": 556},
 			"dropDownPosition": {"x": 0, "y": -160}
 		},
 		{
 			"name": "buttonTurnOptions",
 			"type" : "button",
 			"position" : {
-				"x" : 260,
-				"y" : 535
+				"x" : 262,
+				"y" : 533
 			},
 			"image" : "GSPBUT2",
 			"items" : [

@@ -61,6 +61,20 @@ private:
 	std::vector<std::vector<ImageLocator>> paletteShiftedFrames;
 
 	CanvasPtr createAdventureOptionsCleanBackground() const;
+	CanvasPtr createPlayerOptionsCleanBackground() const;
+	CanvasPtr createBattleOnlyModeBackground() const;
+	CanvasPtr createExtraOptionsBackground() const;
+	CanvasPtr createTurnOptionsBackground() const;
+	CanvasPtr createOptionsCleanBackground(bool withPlayerOptionsColumns) const;
+	CanvasPtr createExtendedLobbyRandomMapBackground() const;
+	CanvasPtr createRandomMapBackground() const;
+	CanvasPtr createScenarioSelectionBackground() const;
+	CanvasPtr createExtendedLobbyScenarioSelectionBackground() const;
+	CanvasPtr createCampaignSelectionBackground() const;
+	CanvasPtr createScenarioSelectionTable(int rowCount) const;
+	CanvasPtr createScenarioSelectionTextBackground() const;
+	CanvasPtr createCampaignSelectionTable(int rowCount) const;
+	CanvasPtr createSelectionSearchBox(int width, int texturePhaseX = 0, int texturePhaseY = 0) const;
 	CanvasPtr createBigSpellBook() const;
 	CanvasPtr createPlayerColoredBackground(const PlayerColor & player) const;
 	CanvasPtr createCombatUnitNumberWindow(float multR, float multG, float multB) const;
@@ -84,6 +98,9 @@ private:
 	CanvasPtr createQuestWindow() const;
 	AnimationLayoutMap createGSPButtonClear();
 	AnimationLayoutMap createGSPButton2Arrow();
+	AnimationLayoutMap createHWBUT2();
+	CanvasPtr createLobbyDropdownButton(int frame) const;
+	CanvasPtr createLobbyDeleteButton(bool pressed) const;
 	CanvasPtr createGateListColored(PlayerColor color, PlayerColor backColor) const;
 	CanvasPtr createHeroSlotsColored(PlayerColor backColor) const;
 	CanvasPtr createStackArtifactIndicator(const Point & size) const;

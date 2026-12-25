@@ -1023,7 +1023,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d 週",
 	"vcmi.optionsTab.simturns.weeks.2": " %d 週",
 	"vcmi.optionsTab.simturnsAI.help": "{AI回合同時行動}\n實驗選項。啟用同時回合後，允許 AI 玩家與人類玩家同時行動。",
-	"vcmi.optionsTab.simturnsAI.hover": "(測試中) AI回合同時行動",
+	"vcmi.optionsTab.simturnsAI.hover": "AI回合同時行動 (測試中)",
 	"vcmi.optionsTab.simturnsMax.help": "同時遊戲指定的最多天數或直到與其他玩家聯繫。",
 	"vcmi.optionsTab.simturnsMax.hover": "最多回合",
 	"vcmi.optionsTab.simturnsMin.help": "同時遊戲進行的最少指定天數。在此期間玩家之間的聯繫將被阻止。",

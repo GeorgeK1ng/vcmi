@@ -123,13 +123,14 @@ CLobbyScreen::CLobbyScreen(ESelectionScreen screenType, bool hideScreen)
 		{
 			GAME->server().selectScenario(tabSel->getSelection());
 		};
-		buttonStart = std::make_shared<CButton>(Point(411, 535), AnimationPath::builtin("SCNRLOD.DEF"), CButton::tooltip(), std::bind(&CLobbyScreen::start, this, true), EShortcut::LOBBY_BEGIN_CAMPAIGN);
+		buttonStart = std::make_shared<CButton>(Point(407, 528), AnimationPath::builtin("SCNRLOD.DEF"), CButton::tooltip(), std::bind(&CLobbyScreen::start, this, true), EShortcut::LOBBY_BEGIN_CAMPAIGN);
 		break;
 	}
 
 	buttonStart->block(true); // to be unblocked after map list is ready
 
-	buttonBack = std::make_shared<CButton>(Point(581, 535), AnimationPath::builtin("SCNRBACK.DEF"), LIBRARY->generaltexth->zelp[105], [&]()
+	const Point campaignContentOffset = screenType == ESelectionScreen::campaignList ? Point(-4, -7) : Point(0, 0);
+	buttonBack = std::make_shared<CButton>(Point(581, 535) + campaignContentOffset, AnimationPath::builtin("SCNRBACK.DEF"), LIBRARY->generaltexth->zelp[105], [&]()
 	{
 		bool wasInLobbyRoom = GAME->server().inLobbyRoom();
 		GAME->server().sendClientDisconnecting();
@@ -281,6 +282,7 @@ void CLobbyScreen::toggleTab(std::shared_ptr<CIntObject> tab)
 	{
 		tabBattleOnlyMode->setStartButtonEnabled();
 		card->clearSelection();
+		tabBattleOnlyMode->updateInfoCard();
 	}
 	else
 	{
@@ -404,7 +406,7 @@ void CLobbyScreen::updateAfterStateChange()
 		lastRequiredHumanPlayers = requiredHumanPlayers;
 	}
 
-	if(!tabBattleOnlyMode)
+	if(!tabBattleOnlyMode && screenType == ESelectionScreen::newGame)
 	{
 		tabBattleOnlyMode = std::make_shared<BattleOnlyModeTab>();
 		tabBattleOnlyMode->setEnabled(false);

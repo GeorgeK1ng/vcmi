@@ -1,0 +1,8 @@
+{
+	"searchIcon":
+	{
+		"image": "lobby/search.png",
+		"offset": {"x": 3, "y": 2},
+		"size": {"x": 24, "y": 24}
+	}
+}

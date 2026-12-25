@@ -145,6 +145,18 @@ RandomMapTab::RandomMapTab():
 	
 	const JsonNode config(JsonPath::builtin("config/widgets/randomMapTab.json"));
 	build(config);
+	if(auto mapSizes = widget<CToggleGroup>("groupMapSize"); mapSizes && mapSizes->buttons.size() > 4)
+	{
+		// Extended Lobby no longer displays a separate template label field.
+		// Reuse the same generated ComboBox appearance and row origin as the
+		// simultaneous-turns preset selector.
+		if(auto templateSelector = widget<ComboBox>("templateList"))
+		{
+			templateSelector->moveBy(Point(-104, 0));
+			templateSelector->setImage(AnimationPath::builtin("lobby/dropdown"));
+			templateSelector->setImageOrder(0, 1, 1, 0);
+		}
+	}
 	extendRoadButtonHitAreas();
 
 	if(auto w = widget<CButton>("buttonShowRandomMaps"))

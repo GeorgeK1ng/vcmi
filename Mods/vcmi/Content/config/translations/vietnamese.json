@@ -1022,7 +1022,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d tuần",
 	"vcmi.optionsTab.simturns.weeks.2": " %d tuần",
 	"vcmi.optionsTab.simturnsAI.help": "{Lượt đi đồng thời của AI}\nTùy chọn thử nghiệm AI sẽ thực hiện các hành động cùng lúc với người chơi khi bật chế độ lượt đi đồng thời.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Thử nghiệm) Lượt đi đồng thời của AI",
+	"vcmi.optionsTab.simturnsAI.hover": "Lượt đi đồng thời của AI (Thử nghiệm)",
 	"vcmi.optionsTab.simturnsMax.help": "Chơi cùng lượt trong số ngày được chỉ định hoặc cho đến khi thực hiện hành vi thù địch với người chơi khác.",
 	"vcmi.optionsTab.simturnsMax.hover": "Tối đa là",
 	"vcmi.optionsTab.simturnsMin.help": "Chơi cùng lượt trong số ngày được chỉ định. Cấm các hành vi thù địch giữa những người chơi trong thời gian này.",

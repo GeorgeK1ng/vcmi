@@ -1025,7 +1025,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d Woche",
 	"vcmi.optionsTab.simturns.weeks.2": " %d Wochen",
 	"vcmi.optionsTab.simturnsAI.help": "{Simultane KI Züge}\nExperimentelle Option. Ermöglicht es den KI-Spielern, gleichzeitig mit dem menschlichen Spieler zu agieren, wenn simultane Spielzüge aktiviert sind.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Experimentell) Simultane KI Züge",
+	"vcmi.optionsTab.simturnsAI.hover": "Simultane KI Züge (Experimentell)",
 	"vcmi.optionsTab.simturnsMax.help": "Spielt gleichzeitig für eine bestimmte Anzahl von Tagen oder bis zum Kontakt mit einem anderen Spieler.",
 	"vcmi.optionsTab.simturnsMax.hover": "Höchstens für",
 	"vcmi.optionsTab.simturnsMin.help": "Spielt gleichzeitig für eine bestimmte Anzahl von Tagen. Die Kontakte zwischen den Spielern sind während dieser Zeit blockiert.",

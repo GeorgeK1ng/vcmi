@@ -102,16 +102,23 @@ void BattleOnlyMap::write(const BattleOnlyModeStartInfo & startInfo)
 		map->getEditManager()->insertObject(obj);
 	};
 
-	addHero(0, PlayerColor(0), int3(5, 6, 0));
+	const PlayerColor firstSlotColor(startInfo.bluePlayerFirst ? 1 : 0);
+	const PlayerColor secondSlotColor(startInfo.bluePlayerFirst ? 0 : 1);
 	if(startInfo.selectedTown == FactionID::ANY)
-		addHero(1, PlayerColor(1), int3(5, 5, 0));
+	{
+		addHero(0, firstSlotColor, int3(5, 6, 0));
+		addHero(1, secondSlotColor, int3(5, 5, 0));
+	}
 	else
 	{
+		// A town can only be the defending side of a siege, so the visiting hero
+		// remains the attacker regardless of the selected color order.
+		addHero(0, firstSlotColor, int3(5, 6, 0));
 		auto factory = LIBRARY->objtypeh->getHandlerFor(Obj::TOWN, startInfo.selectedTown);
 		auto templates = factory->getTemplates();
 		auto obj = factory->create(&cb, templates.front());
 		auto townObj = std::dynamic_pointer_cast<CGTownInstance>(obj);
-		obj->setOwner(PlayerColor(1));
+		obj->setOwner(secondSlotColor);
 		obj->pos = int3(5, 5, 0);
 		for (const auto & building : townObj->getTown()->getAllBuildings())
 			townObj->addBuilding(building);
@@ -122,7 +129,7 @@ void BattleOnlyMap::write(const BattleOnlyModeStartInfo & startInfo)
 					townObj->getArmy()->setCreature(SlotID(slot), startInfo.selectedArmy[1][slot].getId(), startInfo.selectedArmy[1][slot].getCount());
 		}
 		else
-			addHero(1, PlayerColor(1), int3(5, 5, 0));
+			addHero(1, secondSlotColor, int3(5, 5, 0));
 
 		map->getEditManager()->insertObject(townObj);
 	}

@@ -270,6 +270,9 @@ public:
 
 	std::array<bool, 2> spellBook;
 
+	/// True when the blue (human) player occupies the first battle-mode slot.
+	bool bluePlayerFirst = true;
+
 	BattleOnlyModeStartInfo();
 
 	void serializeJson(JsonSerializeFormat & handler);
@@ -286,5 +289,6 @@ public:
 		h & warMachines;
 		h & spellBook;
 		h & spells;
+		h & bluePlayerFirst;
 	}
 };

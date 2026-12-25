@@ -469,7 +469,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d settimana",
 	"vcmi.optionsTab.simturns.weeks.2": " %d settimane",
 	"vcmi.optionsTab.simturnsAI.help": "{Turni simultanei IA}\nOpzione sperimentale. Consente ai giocatori IA di agire contemporaneamente ai giocatori umani quando i turni simultanei sono abilitati.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Sperimentale) Turni simultanei IA",
+	"vcmi.optionsTab.simturnsAI.hover": "Turni simultanei IA (Sperimentale)",
 	"vcmi.optionsTab.simturnsMax.help": "Gioca simultaneamente per il numero di giorni specificato o fino al contatto con un altro giocatore.",
 	"vcmi.optionsTab.simturnsMax.hover": "Al massimo per",
 	"vcmi.optionsTab.simturnsMin.help": "Gioca simultaneamente per il numero di giorni specificato. I contatti tra i giocatori durante questo periodo sono bloccati.",

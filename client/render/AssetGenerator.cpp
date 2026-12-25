@@ -30,6 +30,202 @@
 #include "../../lib/RoadHandler.h"
 #include "../../lib/TerrainHandler.h"
 
+namespace
+{
+constexpr uint8_t LOBBY_PANEL_DARKENING = 64;
+
+void drawTiled(Canvas & canvas, const std::shared_ptr<IImage> & texture, const Rect & target)
+{
+	for(int y = 0; y < target.h; y += texture->height())
+	{
+		for(int x = 0; x < target.w; x += texture->width())
+		{
+			const int width = std::min(texture->width(), target.w - x);
+			const int height = std::min(texture->height(), target.h - y);
+			canvas.draw(texture, Point(target.x + x, target.y + y), Rect(0, 0, width, height));
+		}
+	}
+}
+
+void drawScaledSlice(Canvas & canvas, const std::shared_ptr<IImage> & source, const Rect & sourceRect, const Rect & targetRect)
+{
+	Canvas slice(Point(sourceRect.w, sourceRect.h), CanvasScalingPolicy::IGNORE);
+	// Temporary canvases are not zero-initialized. Make all pixels outside the
+	// ornament explicitly transparent and preserve that alpha while scaling.
+	slice.drawColor(Rect(0, 0, sourceRect.w, sourceRect.h), Colors::TRANSPARENCY);
+	slice.draw(source, Point(0, 0), sourceRect);
+	slice.applyTransparency(true);
+	canvas.drawScaled(slice, targetRect.topLeft(), Point(targetRect.w, targetRect.h));
+}
+
+void drawNineSlice(Canvas & canvas, const std::shared_ptr<IImage> & source, const Rect & sourceRect, const Rect & targetRect, int border)
+{
+	assert(sourceRect.w >= 2 * border && sourceRect.h >= 2 * border);
+	assert(targetRect.w >= 2 * border && targetRect.h >= 2 * border);
+
+	const int sourceInnerWidth = sourceRect.w - 2 * border;
+	const int sourceInnerHeight = sourceRect.h - 2 * border;
+	const int targetInnerWidth = targetRect.w - 2 * border;
+	const int targetInnerHeight = targetRect.h - 2 * border;
+
+	canvas.draw(source, targetRect.topLeft(), Rect(sourceRect.x, sourceRect.y, border, border));
+	canvas.draw(source, Point(targetRect.x + targetRect.w - border, targetRect.y), Rect(sourceRect.x + sourceRect.w - border, sourceRect.y, border, border));
+	canvas.draw(source, Point(targetRect.x, targetRect.y + targetRect.h - border), Rect(sourceRect.x, sourceRect.y + sourceRect.h - border, border, border));
+	canvas.draw(source, Point(targetRect.x + targetRect.w - border, targetRect.y + targetRect.h - border), Rect(sourceRect.x + sourceRect.w - border, sourceRect.y + sourceRect.h - border, border, border));
+
+	drawScaledSlice(canvas, source, Rect(sourceRect.x + border, sourceRect.y, sourceInnerWidth, border), Rect(targetRect.x + border, targetRect.y, targetInnerWidth, border));
+	drawScaledSlice(canvas, source, Rect(sourceRect.x + border, sourceRect.y + sourceRect.h - border, sourceInnerWidth, border), Rect(targetRect.x + border, targetRect.y + targetRect.h - border, targetInnerWidth, border));
+	drawScaledSlice(canvas, source, Rect(sourceRect.x, sourceRect.y + border, border, sourceInnerHeight), Rect(targetRect.x, targetRect.y + border, border, targetInnerHeight));
+	drawScaledSlice(canvas, source, Rect(sourceRect.x + sourceRect.w - border, sourceRect.y + border, border, sourceInnerHeight), Rect(targetRect.x + targetRect.w - border, targetRect.y + border, border, targetInnerHeight));
+
+	// The reusable source is an ornamental overlay, not a panel background.
+	// Its transparent center must be left untouched; copying/tessellating that
+	// center with an opaque canvas erases the DIBOX layer already underneath.
+}
+
+std::shared_ptr<CanvasImage> createOrnamentalFrameOverlay(const std::shared_ptr<IImage> & source)
+{
+	constexpr int frameDepth = 48;
+	auto sourceCopy = ENGINE->renderHandler().createImage(source->dimensions(), CanvasScalingPolicy::IGNORE);
+	auto sourceCanvas = sourceCopy->getCanvas();
+	sourceCanvas.draw(source, Point(0, 0));
+
+	auto overlay = ENGINE->renderHandler().createImage(source->dimensions(), CanvasScalingPolicy::IGNORE);
+	auto overlayCanvas = overlay->getCanvas();
+	overlayCanvas.drawColor(Rect(0, 0, source->width(), source->height()), Colors::TRANSPARENCY);
+
+	const int width = source->width();
+	const int height = source->height();
+	std::vector<uint8_t> goldMask(width * height, 0);
+	auto isFrameArea = [=](int x, int y)
+	{
+		return x < frameDepth || x >= width - frameDepth || y < frameDepth || y >= height - frameDepth;
+	};
+
+	for(int y = 0; y < height; ++y)
+	{
+		for(int x = 0; x < width; ++x)
+		{
+			if(!isFrameArea(x, y))
+				continue;
+			const auto color = sourceCanvas.getPixel(Point(x, y));
+			if(color.a != 0 && color.r > 60 && color.r > color.b + 18 && color.g > color.b + 6)
+				goldMask[y * width + x] = 1;
+		}
+	}
+
+	for(int y = 0; y < height; ++y)
+	{
+		for(int x = 0; x < width; ++x)
+		{
+			if(!isFrameArea(x, y))
+				continue;
+			const auto color = sourceCanvas.getPixel(Point(x, y));
+			bool copyPixel = goldMask[y * width + x] != 0;
+			if(!copyPixel && std::max({ color.r, color.g, color.b }) < 75)
+			{
+				for(int dy = -2; dy <= 2 && !copyPixel; ++dy)
+					for(int dx = -2; dx <= 2 && !copyPixel; ++dx)
+					{
+						const int sampleX = x + dx;
+						const int sampleY = y + dy;
+						if(sampleX >= 0 && sampleX < width && sampleY >= 0 && sampleY < height)
+							copyPixel = goldMask[sampleY * width + sampleX] != 0;
+					}
+			}
+			if(copyPixel)
+			{
+				// Dark blue pixels belong to the old bitmap background, not to the
+				// reusable frame. Preserve their outline role as neutral black.
+				const bool blueShadow = color.b > color.r + 12 && color.b > color.g + 12;
+				overlayCanvas.drawPoint(Point(x, y), blueShadow ? ColorRGBA(0, 0, 0, color.a) : color);
+			}
+		}
+	}
+
+	// CAMPBRF contains a detached three-pixel triangular shadow next to the
+	// upper-left ornament. It is not connected to the decorative outline.
+	overlayCanvas.drawColor(Rect(18, 16, 3, 3), Colors::TRANSPARENCY);
+	// This image is subsequently blitted over the generated DIBOX texture.
+	// Without alpha blending its transparent interior replaces that texture on
+	// the GPU path, exposing the main-menu artwork underneath the lobby tabs.
+	overlayCanvas.applyTransparency(true);
+
+	return overlay;
+}
+
+void drawOrnamentalFrame(Canvas & canvas, const std::shared_ptr<IImage> & frameSource, const Point & targetSize)
+{
+	constexpr int frameDepth = 48;
+	auto overlay = createOrnamentalFrameOverlay(frameSource);
+	drawNineSlice(canvas, overlay, Rect(0, 0, overlay->width(), overlay->height()), Rect(0, 0, targetSize.x, targetSize.y), frameDepth);
+}
+
+void drawBlueFrame(Canvas & canvas, const std::shared_ptr<IImage> & texture, const Rect & rect, uint8_t darkening = LOBBY_PANEL_DARKENING, bool redrawTexture = true)
+{
+	const ColorRGBA highlight(99, 115, 165);
+	const ColorRGBA middle(90, 107, 156);
+	const ColorRGBA shadow(16, 33, 74);
+
+	if(redrawTexture)
+		drawTiled(canvas, texture, rect);
+	if(darkening != 0)
+		canvas.drawColorBlended(rect, ColorRGBA(0, 0, 0, darkening));
+	canvas.drawLine(rect.topLeft(), Point(rect.x + rect.w - 1, rect.y), highlight, highlight);
+	canvas.drawLine(rect.topLeft(), Point(rect.x, rect.y + rect.h - 1), highlight, highlight);
+	canvas.drawLine(Point(rect.x, rect.y + rect.h - 1), Point(rect.x + rect.w - 1, rect.y + rect.h - 1), shadow, shadow);
+	canvas.drawLine(Point(rect.x + rect.w - 1, rect.y), Point(rect.x + rect.w - 1, rect.y + rect.h - 1), shadow, shadow);
+	canvas.drawLine(Point(rect.x + 1, rect.y + 1), Point(rect.x + rect.w - 2, rect.y + 1), shadow, shadow);
+	canvas.drawLine(Point(rect.x + 1, rect.y + 1), Point(rect.x + 1, rect.y + rect.h - 2), shadow, shadow);
+	canvas.drawLine(Point(rect.x + 1, rect.y + rect.h - 2), Point(rect.x + rect.w - 2, rect.y + rect.h - 2), middle, middle);
+	canvas.drawLine(Point(rect.x + rect.w - 2, rect.y + 1), Point(rect.x + rect.w - 2, rect.y + rect.h - 2), middle, middle);
+}
+
+/// Builds the structural base shared by 575x585 lobby tabs without retaining
+/// any controls baked into the source bitmap. The source is used exclusively
+/// for the ornamental frame, the center divider and the transparent right part.
+void drawCleanLobbyTabBase(Canvas & canvas, const std::shared_ptr<IImage> & frameSource, const std::shared_ptr<IImage> & texture, const Point & texturePhase = Point(0, 0))
+{
+	constexpr int dividerLeft = 399;
+	constexpr int transparentLeft = 410;
+
+	// Texture must extend below every transparent ornament pixel. Leaving the
+	// old 16x15 inset exposed the uninitialized canvas along the top and left.
+	drawTiled(canvas, texture, Rect(-texturePhase.x, -texturePhase.y, transparentLeft + texturePhase.x, frameSource->height() + texturePhase.y));
+	canvas.draw(frameSource, Point(transparentLeft, 0), Rect(transparentLeft, 0, frameSource->width() - transparentLeft, frameSource->height()));
+
+	// The divider has no background of its own. Copying its old 11-pixel strip
+	// also copied a blue remnant into the transparent frame layer.
+	const ColorRGBA dividerGold(214, 198, 148);
+	const ColorRGBA dividerShadow(0, 0, 0);
+	canvas.drawLine(Point(dividerLeft + 1, 15), Point(dividerLeft + 1, frameSource->height() - 16), dividerGold, dividerGold);
+	canvas.drawLine(Point(dividerLeft + 2, 15), Point(dividerLeft + 2, frameSource->height() - 16), dividerShadow, dividerShadow);
+
+	// CAMPBRF contains the same decorative outer frame without list icons or a
+	// scrollbar close to its edges, so its ornament mask cannot pick them up.
+	auto cleanFrameSource = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("CAMPBRF"), EImageBlitMode::OPAQUE));
+	drawOrnamentalFrame(canvas, cleanFrameSource, frameSource->dimensions());
+
+	// Lobby tabs deliberately have no right outer edge. Clear the generated
+	// right side to real alpha transparency and restore only the clean
+	// horizontal ornament lines, never the source bitmap's blue edge shadow.
+	constexpr int rightStripWidth = 48;
+	canvas.drawColor(Rect(frameSource->width() - rightStripWidth, 0, rightStripWidth, frameSource->height()), Colors::TRANSPARENCY);
+	auto cleanFrameOverlay = createOrnamentalFrameOverlay(cleanFrameSource);
+	drawScaledSlice(canvas, cleanFrameOverlay, Rect(48, 0, cleanFrameOverlay->width() - 96, 48), Rect(frameSource->width() - rightStripWidth, 0, rightStripWidth, 48));
+	drawScaledSlice(canvas, cleanFrameOverlay, Rect(48, cleanFrameOverlay->height() - 48, cleanFrameOverlay->width() - 96, 48), Rect(frameSource->width() - rightStripWidth, frameSource->height() - 48, rightStripWidth, 48));
+}
+
+/// Builds a clean full-size dialog from the texture and only the outer frame
+/// pixels of an existing Heroes III dialog. No embedded panel can leak through.
+void drawCleanDialogBase(Canvas & canvas, const std::shared_ptr<IImage> & frameSource, const std::shared_ptr<IImage> & texture, const Point & size)
+{
+	drawTiled(canvas, texture, Rect(0, 0, size.x, size.y));
+	auto cleanFrameSource = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("CAMPBRF"), EImageBlitMode::OPAQUE));
+	drawOrnamentalFrame(canvas, cleanFrameSource, size);
+}
+}
+
 void AssetGenerator::initialize()
 {
 	// clear to avoid non updated sprites after mod change (if base imnages are used)
@@ -37,6 +233,37 @@ void AssetGenerator::initialize()
 		boost::filesystem::remove_all(VCMIDirs::get().userDataPath() / "Generated");
 
 	imageFiles[ImagePath::builtin("AdventureOptionsBackgroundClear.png")] = [this](){ return createAdventureOptionsCleanBackground();};
+	imageFiles[ImagePath::builtin("PlayerOptionsBackgroundClear.png")] = [this](){ return createPlayerOptionsCleanBackground();};
+	imageFiles[ImagePath::builtin("BattleOnlyModeBackground.png")] = [this](){ return createBattleOnlyModeBackground();};
+	imageFiles[ImagePath::builtin("ExtraOptionsBackgroundClear.png")] = [this](){ return createExtraOptionsBackground();};
+	imageFiles[ImagePath::builtin("TurnOptionsBackgroundClear.png")] = [this](){ return createTurnOptionsBackground();};
+	imageFiles[ImagePath::builtin("ExtendedLobbyRandomMapBackground.png")] = [this](){ return createExtendedLobbyRandomMapBackground();};
+	imageFiles[ImagePath::builtin("RandomMapBackgroundClear.png")] = [this](){ return createRandomMapBackground();};
+	imageFiles[ImagePath::builtin("SCSelBckC.png")] = [this](){ return createScenarioSelectionBackground();};
+	imageFiles[ImagePath::builtin("ExtendedLobbyScenarioSelectionBackground.png")] = [this](){ return createExtendedLobbyScenarioSelectionBackground();};
+	imageFiles[ImagePath::builtin("CampaignSelectionBackground.png")] = [this](){ return createCampaignSelectionBackground();};
+	imageFiles[ImagePath::builtin("ScenarioSelectionTable.png")] = [this](){ return createScenarioSelectionTable(17);};
+	imageFiles[ImagePath::builtin("SCSelTxtBck.png")] = [this](){ return createScenarioSelectionTextBackground();};
+	imageFiles[ImagePath::builtin("CampaignSelectionTable.png")] = [this](){ return createCampaignSelectionTable(18);};
+	imageFiles[ImagePath::builtin("ScenarioSearchBox.png")] = [this](){ return createSelectionSearchBox(369);};
+	imageFiles[ImagePath::builtin("ScenarioSearchBoxRoe.png")] = [this](){ return createSelectionSearchBox(336);};
+	imageFiles[ImagePath::builtin("CampaignSearchBox.png")] = [this](){ return createSelectionSearchBox(369, 20, 46);};
+	imageFiles[ImagePath::builtin("lobby/dropdownNormal.png")] = [this](){ return createLobbyDropdownButton(0);};
+	imageFiles[ImagePath::builtin("lobby/dropdownPressed.png")] = [this](){ return createLobbyDropdownButton(1);};
+	const auto deleteNormal = ImagePath::builtin("lobby/deleteButtonGeneratedNormal.png");
+	const auto deletePressed = ImagePath::builtin("lobby/deleteButtonGeneratedPressed.png");
+	imageFiles[deleteNormal] = [this](){ return createLobbyDeleteButton(false);};
+	imageFiles[deletePressed] = [this](){ return createLobbyDeleteButton(true);};
+	// Animation resources are resolved below the SPRITES namespace by CAnimation.
+	// Keep the generator key in that same namespace (as with the other generated
+	// button animations below), otherwise the animation exists under a different
+	// key and CToggleButton receives an empty frame set.
+	animationFiles[AnimationPath::builtin("SPRITES/lobby/deleteButtonGenerated")][0] = {
+		ImageLocator(deleteNormal, EImageBlitMode::OPAQUE),
+		ImageLocator(deletePressed, EImageBlitMode::OPAQUE),
+		ImageLocator(deleteNormal, EImageBlitMode::OPAQUE),
+		ImageLocator(deleteNormal, EImageBlitMode::OPAQUE)
+	};
 	imageFiles[ImagePath::builtin("SpellBookLarge.png")] = [this](){ return createBigSpellBook();};
 	imageFiles[ImagePath::builtin("MuPopUpCustom.png")] = [this](){ return createMuPopUpCustom();};
 
@@ -130,6 +357,7 @@ void AssetGenerator::initialize()
 	
 	animationFiles[AnimationPath::builtin("SPRITES/GSPButtonClear")] = createGSPButtonClear();
 	animationFiles[AnimationPath::builtin("SPRITES/GSPButton2Arrow")] = createGSPButton2Arrow();
+	animationFiles[AnimationPath::builtin("SPRITES/HWBUT2")] = createHWBUT2();
 
 	for (PlayerColor color(-1); color < PlayerColor::PLAYER_LIMIT; ++color)
 	{
@@ -239,20 +467,295 @@ auto getColorFilters()
 
 AssetGenerator::CanvasPtr AssetGenerator::createAdventureOptionsCleanBackground() const
 {
-	auto locator = ImageLocator(ImagePath::builtin("ADVOPTBK"), EImageBlitMode::OPAQUE);
+	return createOptionsCleanBackground(true);
+}
 
-	std::shared_ptr<IImage> img = ENGINE->renderHandler().loadImage(locator);
+AssetGenerator::CanvasPtr AssetGenerator::createPlayerOptionsCleanBackground() const
+{
+	return createOptionsCleanBackground(false);
+}
 
-	auto image = ENGINE->renderHandler().createImage(Point(575, 585), CanvasScalingPolicy::IGNORE);
+AssetGenerator::CanvasPtr AssetGenerator::createBattleOnlyModeBackground() const
+{
+	auto base = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("ADVOPTBK"), EImageBlitMode::OPAQUE));
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	auto image = ENGINE->renderHandler().createImage(base->dimensions(), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+
+	drawCleanLobbyTabBase(canvas, base, texture, Point(3, 6));
+	// Battle-mode controls draw their own slots. Keep both player panels at the
+	// same x/width as Random Map (53/338); color flags sit outside the frames.
+	drawBlueFrame(canvas, texture, Rect(53, 15, 338, 64), LOBBY_PANEL_DARKENING, false);
+	drawBlueFrame(canvas, texture, Rect(53, 84, 338, 225), LOBBY_PANEL_DARKENING, false);
+	drawBlueFrame(canvas, texture, Rect(53, 314, 338, 225), LOBBY_PANEL_DARKENING, false);
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createExtraOptionsBackground() const
+{
+	auto base = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("ADVOPTBK"), EImageBlitMode::OPAQUE));
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	auto image = ENGINE->renderHandler().createImage(base->dimensions(), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+
+	drawCleanLobbyTabBase(canvas, base, texture, Point(3, 6));
+	drawBlueFrame(canvas, texture, Rect(53, 15, 338, 64), LOBBY_PANEL_DARKENING, false);
+	// One uninterrupted content panel replaces the header/body/footer layout
+	// used by Advanced Options.
+	drawBlueFrame(canvas, texture, Rect(53, 84, 338, 487), LOBBY_PANEL_DARKENING, false);
+	for(int row = 0; row < 3; ++row)
+		drawBlueFrame(canvas, texture, Rect(62, 94 + row * 30, 32, 24), LOBBY_PANEL_DARKENING, false);
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createTurnOptionsBackground() const
+{
+	auto base = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("ADVOPTBK"), EImageBlitMode::OPAQUE));
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	auto image = ENGINE->renderHandler().createImage(base->dimensions(), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+
+	drawCleanLobbyTabBase(canvas, base, texture, Point(3, 6));
+	drawBlueFrame(canvas, texture, Rect(53, 15, 338, 64), LOBBY_PANEL_DARKENING, false);
+	// Turn Options uses one continuous content surface like Extra Options, but
+	// stops at the Advanced Options footer so both preset dropdowns can occupy
+	// the same shared bottom control area in every options tab.
+	drawBlueFrame(canvas, texture, Rect(53, 84, 338, 438), LOBBY_PANEL_DARKENING, false);
+
+	// Match the section hierarchy of Random Map Setup: each logical timer owns
+	// a separate inset panel, while simultaneous turns gets one taller panel.
+	for(int row = 0; row < 4; ++row)
+	{
+		drawBlueFrame(canvas, texture, Rect(64, 92 + row * 66, 316, 59), 0, false);
+		drawBlueFrame(canvas, texture, Rect(288, 97 + row * 66, 86, 23), LOBBY_PANEL_DARKENING, false);
+	}
+	drawBlueFrame(canvas, texture, Rect(64, 356, 316, 160), 0, false);
+
+	const ColorRGBA gridColor(90, 107, 156);
+	canvas.drawLine(Point(65, 384), Point(378, 384), gridColor, gridColor);
+	canvas.drawLine(Point(65, 434), Point(378, 434), gridColor, gridColor);
+	drawBlueFrame(canvas, texture, Rect(160, 163, 32, 24), LOBBY_PANEL_DARKENING, false);
+	drawBlueFrame(canvas, texture, Rect(160, 295, 32, 24), LOBBY_PANEL_DARKENING, false);
+	drawBlueFrame(canvas, texture, Rect(70, 486, 32, 24), LOBBY_PANEL_DARKENING, false);
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createOptionsCleanBackground(bool withPlayerOptionsColumns) const
+{
+	auto base = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("ADVOPTBK"), EImageBlitMode::OPAQUE));
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	auto image = ENGINE->renderHandler().createImage(base->dimensions(), CanvasScalingPolicy::IGNORE);
 	Canvas canvas = image->getCanvas();
 
-	canvas.draw(img, Point(0, 0), Rect(0, 0, 575, 585));
-	canvas.draw(img, Point(54, 121), Rect(54, 123, 335, 1));
-	canvas.draw(img, Point(158, 84), Rect(156, 84, 2, 37));
-	canvas.draw(img, Point(234, 84), Rect(232, 84, 2, 37));
-	canvas.draw(img, Point(310, 84), Rect(308, 84, 2, 37));
-	canvas.draw(img, Point(53, 567), Rect(53, 520, 339, 3));
-	canvas.draw(img, Point(53, 520), Rect(53, 264, 339, 47));
+	drawCleanLobbyTabBase(canvas, base, texture, Point(3, 6));
+	// Keep the two footer panels only for the legacy Advanced Options layout.
+	// Player Options draws complete dropdown/button controls there, so another
+	// frame underneath them would create redundant double borders.
+	drawBlueFrame(canvas, texture, Rect(53, 15, 338, 64), LOBBY_PANEL_DARKENING, false);
+	drawBlueFrame(canvas, texture, Rect(53, 84, 338, 38), LOBBY_PANEL_DARKENING, false);
+	drawBlueFrame(canvas, texture, Rect(53, 123, 338, 399), LOBBY_PANEL_DARKENING, false);
+	if(!withPlayerOptionsColumns)
+	{
+		drawBlueFrame(canvas, texture, Rect(53, 526, 338, 21), LOBBY_PANEL_DARKENING, false);
+		drawBlueFrame(canvas, texture, Rect(53, 550, 338, 21), LOBBY_PANEL_DARKENING, false);
+	}
+	if(withPlayerOptionsColumns)
+	{
+		const ColorRGBA gridColor(90, 107, 156);
+		for(const int x : { 159, 235, 311 })
+			canvas.drawLine(Point(x, 84), Point(x, 121), gridColor, gridColor);
+	}
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createExtendedLobbyRandomMapBackground() const
+{
+	auto base = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("ADVOPTBK"), EImageBlitMode::OPAQUE));
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	auto image = ENGINE->renderHandler().createImage(base->dimensions(), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+
+	drawCleanLobbyTabBase(canvas, base, texture);
+	// Match the title panel used by Advanced Options.
+	drawBlueFrame(canvas, texture, Rect(53, 15, 338, 29));
+	drawBlueFrame(canvas, texture, Rect(53, 107, 338, 408));
+	for(int row = 0; row < 6; ++row)
+		drawBlueFrame(canvas, texture, Rect(64, 116 + row * 67, 316, 59));
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createRandomMapBackground() const
+{
+	auto base = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("RANMAPBK"), EImageBlitMode::OPAQUE));
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	auto image = ENGINE->renderHandler().createImage(base->dimensions(), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+
+	// Use exactly the same base/frame/divider construction as Scenario Selection.
+	// Only the texture phase and the inner panel geometry differ. Keeping a
+	// second frame path here caused extra ornaments at the divider endpoints.
+	drawCleanLobbyTabBase(canvas, base, texture, Point(40, 6));
+
+	drawBlueFrame(canvas, texture, Rect(53, 15, 338, 55), 64, false);
+	drawBlueFrame(canvas, texture, Rect(53, 77, 102, 29), 64, false);
+	drawBlueFrame(canvas, texture, Rect(53, 112, 338, 410), 64, false);
+	for(int row = 0; row < 6; ++row)
+	{
+		const Rect rowRect(64, 121 + row * 67, 316, 59);
+		drawBlueFrame(canvas, texture, rowRect, 0, false);
+	}
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createScenarioSelectionBackground() const
+{
+	auto base = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("SCSelBck"), EImageBlitMode::OPAQUE));
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+
+	auto image = ENGINE->renderHandler().createImage(base->dimensions(), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+	drawCleanLobbyTabBase(canvas, base, texture);
+	drawBlueFrame(canvas, texture, Rect(21, 15, 369, 29));
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createExtendedLobbyScenarioSelectionBackground() const
+{
+	// Kept as a separate generated asset so extendedLobby does not inherit
+	// standard map-size decoration when the core layout evolves.
+	auto base = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("SCSelBck"), EImageBlitMode::OPAQUE));
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	auto image = ENGINE->renderHandler().createImage(base->dimensions(), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+
+	drawCleanLobbyTabBase(canvas, base, texture);
+	drawBlueFrame(canvas, texture, Rect(21, 15, 369, 29));
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createCampaignSelectionBackground() const
+{
+	auto base = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("CamCust"), EImageBlitMode::OPAQUE));
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	// CAMCUST stores a 759x583 dialog at (4, 7) on an 800x600 backdrop.
+	// Generate only the actual dialog, just like the scenario selection screen,
+	// so CWindowObject can center it independently of the current resolution.
+	constexpr Point dialogSize(759, 583);
+	auto image = ENGINE->renderHandler().createImage(dialogSize, CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+
+	const Rect dialogRect(Point(0, 0), dialogSize);
+	drawTiled(canvas, texture, dialogRect);
+	auto cleanFrameSource = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("CAMPBRF"), EImageBlitMode::OPAQUE));
+	auto cleanFrameOverlay = createOrnamentalFrameOverlay(cleanFrameSource);
+	drawNineSlice(canvas, cleanFrameOverlay, Rect(0, 0, cleanFrameOverlay->width(), cleanFrameOverlay->height()), dialogRect, 48);
+	// The right-hand campaign details area is not part of the list and remains
+	// an authored layout. Only the list side is rebuilt at runtime.
+	canvas.draw(base, Point(400, 9), Rect(404, 16, 348, 568));
+	canvas.drawLine(Point(399, 15), Point(399, 566), ColorRGBA(214, 198, 148), ColorRGBA(214, 198, 148));
+	canvas.drawLine(Point(400, 15), Point(400, 566), Colors::BLACK, Colors::BLACK);
+	drawBlueFrame(canvas, texture, Rect(20, 15, 369, 29), LOBBY_PANEL_DARKENING, false);
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createScenarioSelectionTable(int rowCount) const
+{
+	auto base = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("SCSelBck"), EImageBlitMode::OPAQUE));
+	constexpr int tableWidth = 369;
+	constexpr int headerHeight = 31;
+	constexpr int rowHeight = 25;
+	const int bodyHeight = rowCount * rowHeight;
+
+	auto image = ENGINE->renderHandler().createImage(Point(tableWidth, headerHeight + bodyHeight + 1), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+	canvas.draw(base, Point(0, 0), Rect(21, 84, tableWidth, headerHeight));
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	drawTiled(canvas, texture, Rect(0, headerHeight, tableWidth, bodyHeight + 1));
+	canvas.drawColorBlended(Rect(0, headerHeight, tableWidth, bodyHeight + 1), ColorRGBA(0, 0, 0, 64));
+
+	const ColorRGBA gridColor(90, 107, 156);
+	for(int row = 0; row <= rowCount; ++row)
+	{
+		const int y = headerHeight + row * rowHeight;
+		// Interior row separators stop before the slider. The final separator is
+		// also the table's bottom frame and must continue beneath the slider.
+		const int lineEnd = row == rowCount ? 368 : 350;
+		canvas.drawLine(Point(0, y), Point(lineEnd, y), gridColor, gridColor);
+	}
+	// The authored header uses a two-pixel bevel transition into the three
+	// rightmost body columns. Keep the body coordinates used by the runtime
+	// victory/loss icons and slider so their 32px frames stay inside the cells.
+	// Place separators in the one-pixel gaps between the authored sort buttons.
+	// The right-side controls use the same 33px rhythm as the first columns.
+	constexpr std::array<int, 8> columnLines = { 0, 33, 66, 99, 284, 317, 350, 368 };
+	for(const int x : columnLines)
+		canvas.drawLine(Point(x, headerHeight), Point(x, headerHeight + bodyHeight), gridColor, gridColor);
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createScenarioSelectionTextBackground() const
+{
+	auto image = ENGINE->renderHandler().createImage(Point(135, 29), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	drawBlueFrame(canvas, texture, Rect(0, 0, 135, 29));
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createCampaignSelectionTable(int rowCount) const
+{
+	// The original CAMCUST header has no date-sort cell. Reuse the exact
+	// Scenario Selection header structure so the calendar, outer frame and
+	// slider transition are authored by one coherent source.
+	auto headerBase = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("SCSelBck"), EImageBlitMode::OPAQUE));
+	// Use the same overall width and slider column as ScenarioSelectionTable.
+	// This keeps folder rows, grid lines and the blue slider visually identical.
+	constexpr int tableWidth = 369;
+	constexpr int headerHeight = 31;
+	constexpr int rowHeight = 25;
+	const int bodyHeight = rowCount * rowHeight;
+
+	auto image = ENGINE->renderHandler().createImage(Point(tableWidth, headerHeight + bodyHeight + 1), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	drawTiled(canvas, texture, Rect(0, 0, tableWidth, headerHeight + bodyHeight + 1));
+	canvas.draw(headerBase, Point(0, 0), Rect(21, 84, tableWidth, headerHeight));
+	drawTiled(canvas, texture, Rect(0, headerHeight, tableWidth, bodyHeight + 1));
+	canvas.drawColorBlended(Rect(0, headerHeight, tableWidth, bodyHeight + 1), ColorRGBA(0, 0, 0, LOBBY_PANEL_DARKENING));
+
+	const ColorRGBA gridColor(90, 107, 156);
+	for(int row = 0; row <= rowCount; ++row)
+	{
+		const int y = headerHeight + row * rowHeight;
+		const int lineEnd = row == rowCount ? 368 : 350;
+		canvas.drawLine(Point(0, y), Point(lineEnd, y), gridColor, gridColor);
+	}
+	// Use the same content/slider/right-edge geometry as Scenario Selection.
+	constexpr std::array<int, 4> columnLines = { 0, 33, 351, 368 };
+	for(const int x : columnLines)
+		canvas.drawLine(Point(x, headerHeight), Point(x, headerHeight + bodyHeight), gridColor, gridColor);
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createSelectionSearchBox(int width, int texturePhaseX, int texturePhaseY) const
+{
+	auto image = ENGINE->renderHandler().createImage(Point(width, 29), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	drawTiled(canvas, texture, Rect(-texturePhaseX, -texturePhaseY, width + texturePhaseX, 29 + texturePhaseY));
+	drawBlueFrame(canvas, texture, Rect(0, 0, width, 29), LOBBY_PANEL_DARKENING, false);
 
 	return image;
 }
@@ -1139,6 +1642,120 @@ AssetGenerator::AnimationLayoutMap AssetGenerator::createGSPButton2Arrow()
 	}
 
 	return layout;
+}
+
+AssetGenerator::AnimationLayoutMap AssetGenerator::createHWBUT2()
+{
+	auto source = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("GSPBUT2"), EImageBlitMode::OPAQUE);
+	AnimationLayoutMap layout;
+
+	for(int frame = 0; frame < 4; ++frame)
+	{
+		const ImagePath spriteName = ImagePath::builtin("HWBUT2-" + std::to_string(frame) + ".png");
+		imageFiles[spriteName] = [source, frame]()
+		{
+			constexpr int targetWidth = 116;
+			constexpr int halfWidth = targetWidth / 2;
+			auto image = ENGINE->renderHandler().createImage(Point(targetWidth, 20), CanvasScalingPolicy::IGNORE);
+			auto canvas = image->getCanvas();
+			const auto frameImage = source->getImage(frame);
+
+			// Remove twelve pixels from the flat center. Both authored ends and
+			// their bevels remain untouched and no resampling is introduced.
+			canvas.draw(frameImage, Point(0, 0), Rect(0, 0, halfWidth, 20));
+			canvas.draw(frameImage, Point(halfWidth, 0), Rect(frameImage->width() - halfWidth, 0, halfWidth, 20));
+			return image;
+		};
+		layout[0].push_back(ImageLocator(spriteName, EImageBlitMode::SIMPLE));
+	}
+
+	return layout;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createLobbyDropdownButton(int frame) const
+{
+	auto arrowButton = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("GSPBUTT"), EImageBlitMode::OPAQUE)->getImage(frame);
+	auto cleanButton = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("GSPBUT2"), EImageBlitMode::OPAQUE)->getImage(frame);
+	auto image = ENGINE->renderHandler().createImage(Point(200, 20), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+
+	// Retain the complete 20-pixel lobby button, matching GSPBUT2 exactly in
+	// height and bevel construction. Replace its original left arrow with a
+	// clean matching slice before drawing a rotated copy at the right edge.
+	canvas.draw(arrowButton, Point(0, 0), Rect(0, 0, 200, 20));
+	canvas.draw(cleanButton, Point(0, 0), Rect(0, 0, 20, 20));
+
+	Canvas sourcePixels(arrowButton->dimensions(), CanvasScalingPolicy::IGNORE);
+	sourcePixels.draw(arrowButton, Point(0, 0));
+	Canvas cleanPixels(cleanButton->dimensions(), CanvasScalingPolicy::IGNORE);
+	cleanPixels.draw(cleanButton, Point(0, 0));
+	const Rect arrowRect(6, 5, 9, 10);
+
+	constexpr Point arrowTarget(187, 5);
+	for(int y = 0; y < arrowRect.h; ++y)
+		for(int x = 0; x < arrowRect.w; ++x)
+		{
+			const Point sourcePoint(arrowRect.x + x, arrowRect.y + y);
+			const auto color = sourcePixels.getPixel(sourcePoint);
+			const auto cleanColor = cleanPixels.getPixel(sourcePoint);
+			const int difference = std::max({
+				std::abs(static_cast<int>(color.r) - static_cast<int>(cleanColor.r)),
+				std::abs(static_cast<int>(color.g) - static_cast<int>(cleanColor.g)),
+				std::abs(static_cast<int>(color.b) - static_cast<int>(cleanColor.b))});
+			if(difference > 8)
+				// The authored arrow points left. Since screen-space Y grows down,
+				// this rotation turns its tip towards the bottom of the dropdown.
+				canvas.drawPoint(Point(arrowTarget.x + y, arrowTarget.y + arrowRect.w - 1 - x), color);
+		}
+
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createLobbyDeleteButton(bool pressed) const
+{
+	constexpr int buttonSize = 25;
+	auto image = ENGINE->renderHandler().createImage(Point(buttonSize, buttonSize), CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+	auto texture = createPlayerColoredBackground(PlayerColor(1));
+	const Rect rect(0, 0, buttonSize, buttonSize);
+
+	drawTiled(canvas, texture, rect);
+	canvas.drawColorBlended(rect, ColorRGBA(0, 0, 0, LOBBY_PANEL_DARKENING));
+
+	// Use the deliberately high-contrast two-step bevel of the authored H3
+	// controls.  The previous panel-like shades blended into the title bar and
+	// made this read as a loose icon instead of a button.
+	const ColorRGBA outerLight(151, 164, 205);
+	const ColorRGBA innerLight(91, 108, 158);
+	const ColorRGBA innerDark(31, 48, 91);
+	const ColorRGBA outerDark(4, 10, 28);
+	const ColorRGBA topLeft = pressed ? outerDark : outerLight;
+	const ColorRGBA bottomRight = pressed ? outerLight : outerDark;
+	const ColorRGBA innerTopLeft = pressed ? innerDark : innerLight;
+	const ColorRGBA innerBottomRight = pressed ? innerLight : innerDark;
+
+	canvas.drawLine(rect.topLeft(), Point(buttonSize - 1, 0), topLeft, topLeft);
+	canvas.drawLine(rect.topLeft(), Point(0, buttonSize - 1), topLeft, topLeft);
+	canvas.drawLine(Point(0, buttonSize - 1), Point(buttonSize - 1, buttonSize - 1), bottomRight, bottomRight);
+	canvas.drawLine(Point(buttonSize - 1, 0), Point(buttonSize - 1, buttonSize - 1), bottomRight, bottomRight);
+	canvas.drawLine(Point(1, 1), Point(buttonSize - 2, 1), innerTopLeft, innerTopLeft);
+	canvas.drawLine(Point(1, 1), Point(1, buttonSize - 2), innerTopLeft, innerTopLeft);
+	canvas.drawLine(Point(1, buttonSize - 2), Point(buttonSize - 2, buttonSize - 2), innerBottomRight, innerBottomRight);
+	canvas.drawLine(Point(buttonSize - 2, 1), Point(buttonSize - 2, buttonSize - 2), innerBottomRight, innerBottomRight);
+
+	const int offset = pressed ? 1 : 0;
+	const Point crossStart(6 + offset, 6 + offset);
+	const Point crossEnd(18 + offset, 18 + offset);
+	const ColorRGBA crossShadow(20, 10, 15);
+	const ColorRGBA crossRed(225, 28, 35);
+	canvas.drawLine(crossStart + Point(1, 1), crossEnd + Point(1, 1), crossShadow, crossShadow);
+	canvas.drawLine(Point(crossEnd.x + 1, crossStart.y + 1), Point(crossStart.x + 1, crossEnd.y + 1), crossShadow, crossShadow);
+	canvas.drawLine(crossStart, crossEnd, crossRed, crossRed);
+	canvas.drawLine(crossStart + Point(1, 0), crossEnd + Point(1, 0), crossRed, crossRed);
+	canvas.drawLine(Point(crossEnd.x, crossStart.y), Point(crossStart.x, crossEnd.y), crossRed, crossRed);
+	canvas.drawLine(Point(crossEnd.x + 1, crossStart.y), Point(crossStart.x + 1, crossEnd.y), crossRed, crossRed);
+
+	return image;
 }
 
 AssetGenerator::CanvasPtr AssetGenerator::createGateListColored(PlayerColor color, PlayerColor backColor) const

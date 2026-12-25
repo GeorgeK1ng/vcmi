@@ -20,7 +20,7 @@
 		"labelDescription" : {
 			"type": "multiLineLabel",
 			"font": "tiny",
-			"alignment": "center",
+			"alignment": "left",
 			"color": "white",
 			"rect": {"x": 0, "y": 0, "w": 300, "h": 35},
 			"adoptHeight": true
@@ -29,12 +29,9 @@
 			"type": "textInput",
 			"alignment": "center",
 			"text": "00:00",
+			"focus": false,
 			"rect": {"x": 0, "y": 0, "w": 86, "h": 23},
 			"offset": {"x": 0, "y": 0}
-		},
-		"timeInputBackground" : {
-			"type": "boxWithBackground",
-			"rect": {"x": 0, "y": 0, "w": 86, "h": 23}
 		}
 	},
 	
@@ -43,7 +40,7 @@
 		{
 			"name": "background",
 			"type": "picture",
-			"image": "RANMAPBK",
+			"image": "TurnOptionsBackgroundClear",
 			"position": {"x": 0, "y": 6}
 		},
 		
@@ -71,40 +68,20 @@
 		{
 			"type" : "dropDownTimers",
 			"name": "timerPresetSelector",
-			"position": {"x": 170, "y": 78},
-			"dropDownPosition": {"x": 0, "y": 20}
+			"position": {"x": 53, "y": 533},
+			"dropDownPosition": {"x": 0, "y": -260}
 		},
 		{
 			"type" : "dropDownSimturns",
 			"name": "simturnsPresetSelector",
-			"position": {"x": 170, "y": 98},
-			"dropDownPosition": {"x": 0, "y": 20}
+			"position": {"x": 53, "y": 556},
+			"dropDownPosition": {"x": 0, "y": -160}
 		},
 		
-		{
-			"type": "texture",
-			"image": "DiBoxBck",
-			"color" : "blue", 
-			"rect": {"x" : 64, "y" : 394, "w": 316, "h": 124}
-		},
-		
-		{
-			"type": "boxWithNoBackground",
-			"rect": {"x" : 64, "y" : 394, "w": 316, "h": 124}
-		},
-		{
-			"type": "horizontalLine",
-			"rect": {"x" : 65, "y" : 416, "w": 314, "h": 2}
-		},
-		{
-			"type": "horizontalLine",
-			"rect": {"x" : 65, "y" : 466, "w": 314, "h": 2}
-		},
-
 		{
 			"type" : "verticalLayout66",
 			"customType" : "labelTitle",
-			"position": {"x": 70, "y": 133},
+			"position": {"x": 70, "y": 107},
 			"items":
 			[
 				{
@@ -118,17 +95,23 @@
 				},
 				{
 					"text": "vcmi.optionsTab.chessFieldUnit.hover"
-				},
-				{
-					"text": "vcmi.optionsTab.simturnsTitle"
 				}
 			]
+		},
+
+		{
+			"type": "label",
+			"font": "big",
+			"alignment": "center",
+			"color": "yellow",
+			"text": "vcmi.optionsTab.simturnsTitle",
+			"position": {"x": 222, "y": 376}
 		},
 		
 		{
 			"type" : "verticalLayout66",
 			"customType" : "labelDescription",
-			"position": {"x": 70, "y": 155},
+			"position": {"x": 70, "y": 129},
 			"items":
 			[
 				{
@@ -148,49 +131,40 @@
 		
 		{
 			"name": "buttonTurnTimerAccumulate",
-			"position": {"x": 160, "y": 195},
+			"position": {"x": 160, "y": 169},
 			"type": "toggleButton",
 			"image": "lobby/checkbox",
+			"imageOrder": [0, 1, 0, 1],
+			"redrawParent": true,
 			"callback" : "setTurnTimerAccumulate"
 		},
 		{
 			"name": "buttonUnitTimerAccumulate",
-			"position": {"x": 160, "y": 327},
+			"position": {"x": 160, "y": 301},
 			"type": "toggleButton",
 			"image": "lobby/checkbox",
+			"imageOrder": [0, 1, 0, 1],
+			"redrawParent": true,
 			"callback" : "setUnitTimerAccumulate"
 		},
 		
 		{
 			"name" : "labelTurnTimerAccumulate",
 			"type" : "labelTitle",
-			"position": {"x": 195, "y": 199},
+			"position": {"x": 195, "y": 173},
 			"text" : "vcmi.optionsTab.accumulate"
 		},
 		{
 			"name" : "labelUnitTimerAccumulate",
 			"type" : "labelTitle",
-			"position": {"x": 195, "y": 331},
+			"position": {"x": 195, "y": 305},
 			"text" : "vcmi.optionsTab.accumulate"
 		},
 
 		{
 			"type" : "verticalLayout66",
-			"customType" : "timeInputBackground",
-			"position": {"x": 294, "y": 129},
-			"items":
-			[
-				{},
-				{},
-				{},
-				{}
-			]
-		},
-
-		{
-			"type" : "verticalLayout66",
 			"customType" : "timeInput",
-			"position": {"x": 294, "y": 129},
+			"position": {"x": 288, "y": 103},
 			"items":
 			[
 				{
@@ -220,24 +194,24 @@
 			"type": "label",
 			"font": "small",
 			"alignment": "left",
-			"color": "white",
+			"color": "yellow",
 			"text": "vcmi.optionsTab.simturnsMin.hover",
-			"position": {"x": 70, "y": 420}
+			"position": {"x": 70, "y": 394}
 		},
 		{
 			"type": "label",
 			"font": "small",
 			"alignment": "left",
-			"color": "white",
+			"color": "yellow",
 			"text": "vcmi.optionsTab.simturnsMax.hover",
-			"position": {"x": 70, "y": 470}
+			"position": {"x": 70, "y": 444}
 		},
 
 		{
 			"name": "simturnsDurationMin",
 			"type": "slider",
 			"orientation": "horizontal",
-			"position": {"x": 178, "y": 420},
+			"position": {"x": 178, "y": 394},
 			"size": 200,
 			"callback": "setSimturnDurationMin",
 			"items": [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21, 28, 35, 42, 49, 56, 84, 112, 140, 168 ],
@@ -250,7 +224,7 @@
 			"name": "simturnsDurationMax",
 			"type": "slider",
 			"orientation": "horizontal",
-			"position": {"x": 178, "y": 470},
+			"position": {"x": 178, "y": 444},
 			"size": 200,
 			"callback": "setSimturnDurationMax",
 			"items": [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21, 28, 35, 42, 49, 56, 84, 112, 140, 168, 1000000 ],
@@ -266,7 +240,7 @@
 			"alignment": "center",
 			"color": "white",
 			"text": "",
-			"position": {"x": 278, "y": 428}
+			"position": {"x": 278, "y": 402}
 		},
 		{
 			"name": "labelSimturnsDurationValueMax",
@@ -275,30 +249,32 @@
 			"alignment": "center",
 			"color": "white",
 			"text": "",
-			"position": {"x": 278, "y": 478}
+			"position": {"x": 278, "y": 452}
 		},
 		{
 			"text": "vcmi.optionsTab.simturnsMin.help",
 			"type": "multiLineLabel",
 			"font": "tiny",
-			"alignment": "center",
+			"alignment": "left",
 			"color": "white",
-			"rect": {"x": 70, "y": 430, "w": 300, "h": 40}
+			"rect": {"x": 70, "y": 410, "w": 300, "h": 30}
 		},
 		{
 			"text": "vcmi.optionsTab.simturnsMax.help",
 			"type": "multiLineLabel",
 			"font": "tiny",
-			"alignment": "center",
+			"alignment": "left",
 			"color": "white",
-			"rect": {"x": 70, "y": 480, "w": 300, "h": 40}
+			"rect": {"x": 70, "y": 460, "w": 300, "h": 30}
 		},
 		{
 			"name": "buttonSimturnsAI",
-			"position": {"x": 70, "y": 535},
+			"position": {"x": 70, "y": 492},
 			"help" : "vcmi.optionsTab.simturnsAI",
 			"type": "toggleButton",
 			"image": "lobby/checkbox",
+			"imageOrder": [0, 1, 0, 1],
+			"redrawParent": true,
 			"callback" : "setSimturnAI"
 		},
 		{
@@ -308,7 +284,7 @@
 			"alignment": "left",
 			"color": "yellow",
 			"text": "vcmi.optionsTab.simturnsAI.hover",
-			"position": {"x": 110, "y": 538}
+			"position": {"x": 110, "y": 495}
 		}
 	],
 	

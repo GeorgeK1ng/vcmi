@@ -85,8 +85,7 @@ BattleOnlyModeTab::BattleOnlyModeTab()
 	{
 		logGlobal->error("Error loading saved battleModeSettings, received exception: %s", e.what());
 	}
-
-	backgroundImage = std::make_shared<CPicture>(ImagePath::builtin("AdventureOptionsBackgroundClear"), 0, 6);
+	backgroundImage = std::make_shared<CPicture>(ImagePath::builtin("BattleOnlyModeBackground"), 0, 6);
 	title = std::make_shared<CLabel>(220, 35, FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW, LIBRARY->generaltexth->translate("vcmi.lobby.battleOnlyMode"));
 	subTitle = std::make_shared<CMultiLineLabel>(Rect(55, 40, 333, 40), FONT_SMALL, ETextAlignment::BOTTOMCENTER, Colors::WHITE, LIBRARY->generaltexth->translate("vcmi.lobby.battleOnlyModeSubTitle"));
 
@@ -98,6 +97,14 @@ BattleOnlyModeTab::BattleOnlyModeTab()
 	heroSelector1 = std::make_shared<BattleOnlyModeHeroSelector>(0, *this, Point(55, 90));
 	heroSelector2 = std::make_shared<BattleOnlyModeHeroSelector>(1, *this, Point(55, 320));
 
+	playerFlag1 = std::make_shared<CButton>(Point(11, 92), AnimationPath::builtin("AOFLGBB.DEF"), LIBRARY->generaltexth->zelp[180], [this](){ swapPlayers(); });
+	playerFlag2 = std::make_shared<CButton>(Point(11, 322), AnimationPath::builtin("AOFLGBR.DEF"), LIBRARY->generaltexth->zelp[180], [this](){ swapPlayers(); });
+	playerFlag1->setHoverable(true);
+	playerFlag2->setHoverable(true);
+	playerFlag1->block(GAME->server().isGuest());
+	playerFlag2->block(GAME->server().isGuest());
+	updatePlayerFlags();
+
 	heroSelector1->setInputEnabled(GAME->server().isHost());
 
 	onChange();
@@ -107,6 +114,7 @@ void BattleOnlyModeTab::reset()
 {
 	if(GAME->server().isHost())
 	{
+		startInfo->bluePlayerFirst = true;
 		startInfo->selectedTerrain = TerrainId::DIRT;
 		startInfo->selectedTown = FactionID::ANY;
 		startInfo->selectedHero[0] = HeroTypeID::NONE;
@@ -186,10 +194,41 @@ void BattleOnlyModeTab::onChange()
 	GAME->server().setBattleOnlyModeStartInfo(startInfo);
 }
 
+void BattleOnlyModeTab::swapPlayers()
+{
+	if(GAME->server().isGuest())
+		return;
+
+	// Keep battle startup deterministic and swap the complete player presets in
+	// the lobby instead. The visible blocks then describe exactly which hero,
+	// army and configuration will occupy each side of the battle.
+	std::swap(startInfo->selectedHero[0], startInfo->selectedHero[1]);
+	std::swap(startInfo->selectedArmy[0], startInfo->selectedArmy[1]);
+	std::swap(startInfo->primSkillLevel[0], startInfo->primSkillLevel[1]);
+	std::swap(startInfo->secSkillLevel[0], startInfo->secSkillLevel[1]);
+	std::swap(startInfo->artifacts[0], startInfo->artifacts[1]);
+	std::swap(startInfo->spells[0], startInfo->spells[1]);
+	std::swap(startInfo->warMachines[0], startInfo->warMachines[1]);
+	std::swap(startInfo->spellBook[0], startInfo->spellBook[1]);
+	startInfo->bluePlayerFirst = !startInfo->bluePlayerFirst;
+	update();
+	onChange();
+}
+
+void BattleOnlyModeTab::updatePlayerFlags()
+{
+	if(!playerFlag1 || !playerFlag2)
+		return;
+
+	playerFlag1->setImage(AnimationPath::builtin(startInfo->bluePlayerFirst ? "AOFLGBB.DEF" : "AOFLGBR.DEF"));
+	playerFlag2->setImage(AnimationPath::builtin(startInfo->bluePlayerFirst ? "AOFLGBR.DEF" : "AOFLGBB.DEF"));
+}
+
 void BattleOnlyModeTab::update()
 {
 	setTerrainButtonText();
 	setStartButtonEnabled();
+	updatePlayerFlags();
 	
 	heroSelector1->setHeroIcon();
 	heroSelector1->setCreatureIcons();
@@ -203,6 +242,8 @@ void BattleOnlyModeTab::update()
 	heroSelector2->setArtifactIcons();
 	heroSelector2->spellBook->setSelectedSilent(startInfo->spellBook[1]);
 	heroSelector2->warMachines->setSelectedSilent(startInfo->warMachines[1]);
+
+	updateInfoCard();
 	redraw();
 
 	JsonNode node;
@@ -210,6 +251,33 @@ void BattleOnlyModeTab::update()
 	startInfo->serializeJson(handler);
 	Settings storage = persistentStorage.write["battleModeSettings"];
 	storage->Struct() = node.Struct();
+}
+
+void BattleOnlyModeTab::updateInfoCard()
+{
+	// The host sends its initial battle-only settings while this tab is still
+	// being constructed. The server may echo them before the tab is attached to
+	// CLobbyScreen, so there is no information card to update yet.
+	if(!parent)
+		return;
+
+	auto card = static_cast<CSelectionBase *>(parent)->card;
+	if(!card || !card->flagbox)
+		return;
+
+	card->flagbox->recreateBattleOnly(startInfo->bluePlayerFirst);
+	if(startInfo->selectedHero[0] != HeroTypeID::NONE && startInfo->selectedHero[1] != HeroTypeID::NONE)
+	{
+		const auto firstHeroName = startInfo->selectedHero[0].toHeroType()->getNameTranslated();
+		const auto secondHeroName = startInfo->selectedHero[1].toHeroType()->getNameTranslated();
+		const auto battleName = firstHeroName + " vs " + secondHeroName;
+		const auto battleDescription = boost::str(boost::format(LIBRARY->generaltexth->translate("vcmi.lobby.battleOnlyModeDescription")) % firstHeroName % secondHeroName);
+		card->setBattleOnlyInfo(battleName, battleDescription);
+	}
+	else
+	{
+		card->setBattleOnlyInfo("", "");
+	}
 }
 
 void BattleOnlyModeTab::applyStartInfo(std::shared_ptr<BattleOnlyModeStartInfo> si)

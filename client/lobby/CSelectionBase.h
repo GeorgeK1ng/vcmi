@@ -101,6 +101,7 @@ class InfoCard : public CIntObject
 	std::shared_ptr<CLabel> labelMapDiff;
 	std::shared_ptr<CLabel> labelPlayerDifficulty;
 	std::shared_ptr<CLabel> labelRating;
+	std::shared_ptr<CLabel> labelCampaignName;
 	std::shared_ptr<CLabel> labelCampaignDescription;
 
 	std::shared_ptr<CLabel> mapName;
@@ -122,6 +123,7 @@ public:
 	std::shared_ptr<CFlagBox> flagbox;
 
 	std::shared_ptr<CToggleGroup> iconDifficulty;
+	void setBattleOnlyInfo(const std::string & battleName, const std::string & battleDescription);
 
 	InfoCard();
 	void disableLabelRedraws();
@@ -185,6 +187,7 @@ class CFlagBox : public CIntObject
 public:
 	CFlagBox(const Rect & rect);
 	void recreate();
+	void recreateBattleOnly(bool bluePlayerFirst);
 	void showPopupWindow(const Point & cursorPosition) override;
 	void showTeamsPopup();
 

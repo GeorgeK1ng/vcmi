@@ -85,7 +85,7 @@ PlayerInfo ISelectionScreenInfo::getPlayerInfo(PlayerColor color)
 }
 
 CSelectionBase::CSelectionBase(ESelectionScreen type)
-	: CWindowObject(BORDERED | SHADOW_DISABLED), ISelectionScreenInfo(type)
+	: CWindowObject((type == ESelectionScreen::campaignList ? 0 : BORDERED) | SHADOW_DISABLED), ISelectionScreenInfo(type)
 {
 	OBJECT_CONSTRUCTION;
 	addUsedEvents(KEYBOARD);
@@ -93,7 +93,7 @@ CSelectionBase::CSelectionBase(ESelectionScreen type)
 	pos.h = 584;
 	if(screenType == ESelectionScreen::campaignList)
 	{
-		setBackground(ImagePath::builtin("CamCust.bmp"));
+		setBackground(ImagePath::builtin("CampaignSelectionBackground.png"));
 		pos = background->center();
 	}
 	else
@@ -119,7 +119,8 @@ CSelectionBase::CSelectionBase(ESelectionScreen type)
 	}
 	
 	card = std::make_shared<InfoCard>();
-	buttonBack = std::make_shared<CButton>(Point(581, 535), AnimationPath::builtin("SCNRBACK.DEF"), LIBRARY->generaltexth->zelp[105], [this](){ close();}, EShortcut::GLOBAL_CANCEL);
+	const Point campaignContentOffset = screenType == ESelectionScreen::campaignList ? Point(-4, -7) : Point(0, 0);
+	buttonBack = std::make_shared<CButton>(Point(581, 535) + campaignContentOffset, AnimationPath::builtin("SCNRBACK.DEF"), LIBRARY->generaltexth->zelp[105], [this](){ close();}, EShortcut::GLOBAL_CANCEL);
 }
 
 void CSelectionBase::keyPressed(EShortcut key)
@@ -159,13 +160,13 @@ InfoCard::InfoCard()
 {
 	OBJECT_CONSTRUCTION;
 	setRedrawParent(true);
-	pos.x += 393;
-	pos.y += 6;
-
+	const bool campaignSelection = SEL->screenType == ESelectionScreen::campaignList;
+	pos.x += campaignSelection ? 389 : 393;
+	pos.y += campaignSelection ? -1 : 6;
 	labelSaveDate = std::make_shared<CLabel>(305, 38, FONT_SMALL, ETextAlignment::BOTTOMRIGHT, Colors::WHITE);
 	labelMapSize = std::make_shared<CLabel>(327, 57, FONT_TINY, ETextAlignment::CENTER, Colors::WHITE);
-	mapName = std::make_shared<CLabel>(26, 39, FONT_BIG, ETextAlignment::TOPLEFT, Colors::YELLOW, "", SEL->screenType == ESelectionScreen::campaignList ? 325 : 280);
-	Rect descriptionRect(26, 149 - (ENGINE->isRoeData() ? 25 : 0), 320, 115 + (ENGINE->isRoeData() ? 25 : 0));
+	mapName = std::make_shared<CLabel>(26, 39, FONT_BIG, ETextAlignment::TOPLEFT, Colors::YELLOW, "", campaignSelection ? 325 : 280);
+	Rect descriptionRect(26, campaignSelection ? 129 : 149 - (ENGINE->isRoeData() ? 25 : 0), 320, campaignSelection ? 135 : 115 + (ENGINE->isRoeData() ? 25 : 0));
 	mapDescription = std::make_shared<CTextBox>("", descriptionRect, 1);
 	if(!ENGINE->isRoeData())
 		playerListBg = std::make_shared<CPicture>(ImagePath::builtin("CHATPLUG.bmp"), 16, 276);
@@ -180,7 +181,8 @@ InfoCard::InfoCard()
 
 	if(SEL->screenType == ESelectionScreen::campaignList)
 	{
-		labelCampaignDescription = std::make_shared<CLabel>(26, 132, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[38]);
+		labelCampaignName = std::make_shared<CLabel>(26, 22, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->translate("vcmi.lobby.campaignName") + ":");
+		labelCampaignDescription = std::make_shared<CLabel>(26, 112, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[38]);
 	}
 	else
 	{
@@ -251,6 +253,11 @@ void InfoCard::changeSelection()
 	if(!mapInfo)
 		return;
 
+	if(iconsMapSizes)
+	{
+		iconsMapSizes->setEnabled(true);
+		labelMapSize->setEnabled(true);
+	}
 	labelSaveDate->setText(mapInfo->date);
 	mapName->setText(mapInfo->getNameTranslated(&GAME->translator()));
 	mapDescription->setText(mapInfo->getDescriptionTranslated(&GAME->translator()));
@@ -308,6 +315,20 @@ void InfoCard::changeSelection()
 
 		labelGroupPlayers->add(labelPosition.x, labelPosition.y, p.second.name);
 	}
+}
+
+void InfoCard::setBattleOnlyInfo(const std::string & battleName, const std::string & battleDescription)
+{
+	mapName->setText(battleName);
+	mapDescription->setText(battleDescription);
+	mapDescription->label->scrollTextTo(0, false);
+	if(mapDescription->slider)
+		mapDescription->slider->scrollToMin();
+	labelSaveDate->setText("");
+	labelMapSize->setText("");
+	iconsMapSizes->setEnabled(false);
+	labelMapSize->setEnabled(false);
+	redraw();
 }
 
 void InfoCard::clearSelection()
@@ -605,6 +626,26 @@ void CFlagBox::recreate()
 			flagsEnemies.push_back(flag);
 		}
 	}
+}
+
+void CFlagBox::recreateBattleOnly(bool bluePlayerFirst)
+{
+	flagsAllies.clear();
+	flagsEnemies.clear();
+	OBJECT_CONSTRUCTION;
+
+	const int alliesX = 5 + static_cast<int>(labelAllies->getWidth());
+	const int enemiesX = 5 + 133 + static_cast<int>(labelEnemies->getWidth());
+	const PlayerColor firstPlayer(bluePlayerFirst ? 1 : 0);
+	const PlayerColor secondPlayer(bluePlayerFirst ? 0 : 1);
+
+	auto allyFlag = std::make_shared<CAnimImage>(AnimationPath::builtin("ITGFLAGS.DEF"), firstPlayer.getNum(), 0);
+	allyFlag->moveTo(Point(pos.x + alliesX, pos.y));
+	flagsAllies.push_back(allyFlag);
+
+	auto enemyFlag = std::make_shared<CAnimImage>(AnimationPath::builtin("ITGFLAGS.DEF"), secondPlayer.getNum(), 0);
+	enemyFlag->moveTo(Point(pos.x + enemiesX, pos.y));
+	flagsEnemies.push_back(enemyFlag);
 }
 
 void CFlagBox::showPopupWindow(const Point & cursorPosition)
