@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="file_picker_unavailable">No system file picker is available on this device.</string>
+    <string name="tv_pointer_controls">OK selects. Hold OK to scroll with the arrows. Press OK again to stop scrolling.</string>
+    <string name="tv_game_controls">OK clicks. Hold OK for a right click.</string>
     <string name="server_name">VCMI Server</string>
     <string name="notification_channel_running">Running in background</string>
     <string name="notification_channel_game">Game events</string>

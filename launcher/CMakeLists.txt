@@ -46,6 +46,7 @@ if(IOS)
 	)
 elseif(ANDROID)
 	list(APPEND launcher_SRCS
+		AndroidTvCursor.cpp
 		android/androidutils.cpp
 		prepare_android.cpp
 	)

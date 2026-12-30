@@ -18,6 +18,17 @@ static jmethodID vcmiFindClassMethod;
 
 bool CAndroidVMHelper::alwaysUseLoadedClass = false;
 
+bool CAndroidVMHelper::isTelevision()
+{
+	bool result = false;
+	CAndroidVMHelper().callCustomMethod(NATIVE_METHODS_DEFAULT_CLASS, "isTelevision", "()Z",
+		[&result](JNIEnv * env, jclass cls, jmethodID method)
+		{
+			result = env->CallStaticBooleanMethod(cls, method);
+		}, true);
+	return result;
+}
+
 void CAndroidVMHelper::cacheVM(JNIEnv * env)
 {
 	env->GetJavaVM(&vmCache);

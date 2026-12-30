@@ -85,6 +85,11 @@ void reLoadSettings()
 
 void enableScrollBySwiping(QObject * scrollTarget)
 {
+#ifdef VCMI_ANDROID
+	// The swipe recognizer intercepts remote clicks. TV scrolling uses wheel events.
+	if(isAndroidTV())
+		return;
+#endif
 #ifdef VCMI_MOBILE
 	QScroller::grabGesture(scrollTarget, QScroller::LeftMouseButtonGesture);
 	QScroller * scroller = QScroller::scroller(scrollTarget);
@@ -224,24 +229,27 @@ void allowGamepadStart(bool isEnabled)
 #endif
 }
 
+#ifdef VCMI_ANDROID
+void moveTaskToBack()
+{
+	RUN_ON_ANDROID_MAIN_THREAD([]()
+	{
+		QT_ACTIVITY_CALL_METHOD(jboolean, "moveTaskToBack", "(Z)Z", static_cast<jboolean>(JNI_TRUE));
+	});
+}
+
+bool isAndroidTV()
+{
+	return QJNI_OBJECT_CLASS::callStaticMethod<jboolean>("eu/vcmi/vcmi/TvInput", "isTelevision",
+		"(Landroid/content/Context;)Z", QT_ACTIVITY.object());
+}
+#endif
+
 bool canUseFolderPicker()
 {
 #if defined(VCMI_ANDROID)
-	// Android/Google TV usually lacks DocumentsUI — hide this option.
-
-	QJNI_OBJECT_CLASS context = QT_ACTIVITY;
-	QJNI_OBJECT_CLASS uiModeMgr =
-		context.callObjectMethod("getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;", QJNI_OBJECT_CLASS::fromString("uimode").object<jstring>());
-
-	if(uiModeMgr.isValid())
-	{
-		jint mode = uiModeMgr.callMethod<jint>("getCurrentModeType", "()I");
-		jint TV = QJNI_OBJECT_CLASS::getStaticField<jint>("android/content/res/Configuration", "UI_MODE_TYPE_TELEVISION");
-		if(mode == TV)
-			return false;
-	}
-
-	return true;
+	// Android TV usually lacks DocumentsUI.
+	return !isAndroidTV();
 #elif defined(VCMI_IOS)
 	// selecting directory through UIDocumentPickerViewController is available only since iOS 13
 	return iOS_utils::isOsVersionAtLeast(13);

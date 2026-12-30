@@ -115,6 +115,9 @@ public:
 
 	void setMainWindow(MainWindow * mainWindow_) { mainWindow = mainWindow_; }
 	void enterSetup(bool showGameData = false);
+#ifdef VCMI_ANDROID
+	bool goBack();
+#endif
 
 	// Tab Heroes III Data
 	bool heroesDataUpdate(bool checkDemo);

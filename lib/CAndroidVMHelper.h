@@ -40,6 +40,8 @@ public:
 	void callCustomMethod(const std::string & cls, const std::string & method, const std::string & signature,
 						  std::function<void(JNIEnv *, jclass, jmethodID)> fun, bool classloaded = false);
 
+	static bool isTelevision();
+
 	static void cacheVM(JNIEnv * env);
 
 	static void initClassloader(void * baseEnv);

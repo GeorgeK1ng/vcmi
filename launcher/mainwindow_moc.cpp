@@ -82,6 +82,31 @@ MainWindow::MainWindow(QWidget * parent)
 
 	ui->setupView->setMainWindow(this);
 
+#ifdef VCMI_ANDROID
+	if(Helper::isAndroidTV())
+	{
+		Helper::installAndroidTvCursor(this, [this]()
+		{
+			if(ui->setupView->isVisible())
+			{
+				if(!ui->setupView->goBack())
+					Helper::moveTaskToBack();
+			}
+			else if(ui->tabListWidget->currentIndex() != TabRows::START)
+				switchToStartTab();
+			else
+				Helper::moveTaskToBack();
+		});
+
+		// Google Play requires TV apps to avoid launching a web browser (TV-WB).
+		if(UpdateChecker::getDistribution() == EUpdateDistribution::GOOGLE_PLAY)
+		{
+			QDesktopServices::setUrlHandler("http", this, "showTvLink");
+			QDesktopServices::setUrlHandler("https", this, "showTvLink");
+		}
+	}
+#endif
+
 #ifndef VCMI_MOBILE
 	connect(qApp, &QGuiApplication::screenRemoved, this, [this](QScreen *)
 	{
@@ -140,6 +165,16 @@ MainWindow::MainWindow(QWidget * parent)
 	if(settings["launcher"]["updateOnStartup"].Bool())
 		updateChecker->check();
 }
+
+#ifdef VCMI_ANDROID
+void MainWindow::showTvLink(const QUrl & url)
+{
+	QMessageBox message(this);
+	message.setTextFormat(Qt::PlainText);
+	message.setText(tr("Open this link on another device.\n\n%1").arg(url.toDisplayString()));
+	message.exec();
+}
+#endif
 
 void MainWindow::setGamepadStartAllowed(bool allowed)
 {

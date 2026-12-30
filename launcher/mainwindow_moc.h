@@ -8,6 +8,7 @@
  *
  */
 #pragma once
+#include "../Global.h"
 #include <QMainWindow>
 #include <QStringList>
 #include <QTranslator>
@@ -103,6 +104,9 @@ public slots:
 	void on_startGameButton_clicked();
 
 private slots:
+#ifdef VCMI_ANDROID
+	void showTvLink(const QUrl & url);
+#endif
 	void on_modslistButton_clicked();
 	void on_settingsButton_clicked();
 	void on_aboutButton_clicked();

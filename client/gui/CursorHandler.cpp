@@ -20,11 +20,19 @@
 #include "render/IScreenHandler.h"
 #include "render/IRenderHandler.h"
 
+#ifdef VCMI_ANDROID
+#include "../../lib/CAndroidVMHelper.h"
+#endif
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/json/JsonUtils.h"
 
 std::unique_ptr<ICursor> CursorHandler::createCursor()
 {
+#ifdef VCMI_ANDROID
+	// Remote-generated motion does not move the Android system pointer.
+	if(CAndroidVMHelper::isTelevision())
+		return std::make_unique<CursorSoftware>();
+#endif
 #if defined(VCMI_MOBILE) || defined(VCMI_PORTMASTER)
 	if (settings["general"]["userRelativePointer"].Bool())
 		return std::make_unique<CursorSoftware>();

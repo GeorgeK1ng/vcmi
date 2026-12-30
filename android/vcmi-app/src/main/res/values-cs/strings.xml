@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="file_picker_unavailable">Na tomto zařízení není k dispozici systémový výběr souborů.</string>
+    <string name="tv_pointer_controls">Tlačítkem OK vyberete položku. Podržením OK zapnete posouvání šipkami, dalším stisknutím ho vypnete.</string>
+    <string name="tv_game_controls">OK simuluje levé tlačítko myši. Podržením OK použijete pravé tlačítko.</string>
     <string name="server_name">VCMI Server</string>
     <string name="shortcut_play">Hrát VCMI</string>
     <string name="shortcut_editor">Otevřít editor map</string>

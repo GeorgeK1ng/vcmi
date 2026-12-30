@@ -10,6 +10,7 @@ import android.os.IBinder;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -18,6 +19,7 @@ import org.libsdl.app.SDLActivity;
 
 import java.lang.reflect.Method;
 
+import eu.vcmi.vcmi.util.ActivityHelper;
 import eu.vcmi.vcmi.util.LibsLoader;
 import eu.vcmi.vcmi.util.Log;
 import eu.vcmi.vcmi.util.Notifications;
@@ -35,6 +37,7 @@ public class VcmiSDLActivity extends SDLActivity
     Messenger mServiceMessenger = null;
     boolean mIsServerServiceBound;
     private View mProgressBar;
+    private TvRemoteCursorController tvCursor;
 
     private ServiceConnection mServerServiceConnection = new ServiceConnection()
     {
@@ -104,11 +107,21 @@ public class VcmiSDLActivity extends SDLActivity
         mLayout = layout;
 
         setContentView(outerLayout);
+        tvCursor = TvRemoteCursorController.forGame(mSurface);
 
-        VcmiSDLActivity.this.setWindowStyle(true); // set fullscreen
+        if (tvCursor != null)
+            ActivityHelper.applyImmersiveFullscreen(this);
+        else
+            VcmiSDLActivity.this.setWindowStyle(true);
 
         Notifications.createChannels(this);
         startService(new Intent(this, ClientBackgroundService.class));
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(final KeyEvent event)
+    {
+        return (tvCursor != null && tvCursor.dispatchKeyEvent(event)) || super.dispatchKeyEvent(event);
     }
 
     @Override
@@ -129,6 +142,8 @@ public class VcmiSDLActivity extends SDLActivity
     protected void onResume()
     {
         super.onResume();
+        if (tvCursor != null)
+            tvCursor.setActive(true);
         Notifications.setForeground(this, true);
         scheduleInputFocusRestore();
     }
@@ -136,6 +151,9 @@ public class VcmiSDLActivity extends SDLActivity
     @Override
     protected void onPause()
     {
+        if (tvCursor != null)
+            tvCursor.setActive(false);
+
         Notifications.setForeground(this, false);
         super.onPause();
     }
@@ -146,12 +164,25 @@ public class VcmiSDLActivity extends SDLActivity
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus)
             scheduleInputFocusRestore();
+        else if (tvCursor != null)
+            tvCursor.reset();
     }
 
     private void scheduleInputFocusRestore()
     {
         if (mSurface == null)
             return;
+
+        // SDL setWindowStyle can block the UI thread waiting for its own resize callback.
+        if (tvCursor != null)
+        {
+            if (hasWindowFocus())
+            {
+                ActivityHelper.applyImmersiveFullscreen(this);
+                mSurface.requestFocus();
+            }
+            return;
+        }
 
         // Some devices restore lockscreen / immersive state asynchronously.
         // Retry a few times after resume/focus to make sure SDL input gets reattached.

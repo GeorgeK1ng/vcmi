@@ -37,6 +37,7 @@
 		android:allowBackup="false"
 		android:installLocation="auto"
 		android:icon="@mipmap/ic_launcher"
+		android:isGame="true"
 		android:label="${applicationLabel}"
 		android:testOnly="false"
 		android:supportsRtl="true"
@@ -52,7 +53,6 @@
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN"/>
 				<category android:name="android.intent.category.LAUNCHER"/>
-				<category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
 			</intent-filter>
 
 			<meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" /> 
@@ -95,6 +95,21 @@
 				-->
 			<meta-data android:name="android.app.extract_android_style" android:value="none"/>
 			<!-- extract android style -->
+		</activity>
+
+		<!-- The TV icon resumes the existing Qt or SDL task without creating a second Qt activity. -->
+		<activity
+			android:name=".TvActivityLauncher"
+			android:exported="true"
+			android:excludeFromRecents="true"
+			android:taskAffinity=""
+			android:theme="@android:style/Theme.NoDisplay"
+			android:icon="@mipmap/tv_app_icon"
+			android:label="${applicationLabel}">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN"/>
+				<category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+			</intent-filter>
 		</activity>
 
 		<activity

@@ -47,6 +47,12 @@ public class NativeMethods
         return ctx != null ? ctx : serviceContext;
     }
 
+    @SuppressWarnings(Const.JNI_METHOD_SUPPRESS)
+    public static boolean isTelevision()
+    {
+        return TvInput.isTelevision(context());
+    }
+
     public static native void initClassloader();
     public static native void heroesDataUpdate();
 

@@ -372,6 +372,25 @@ void FirstLaunchView::enterSetup(bool showGameData)
 		activateTabLanguage();
 }
 
+#ifdef VCMI_ANDROID
+bool FirstLaunchView::goBack()
+{
+	if(demoOverlay)
+		return true;
+
+	for(auto * button : {ui->pushButtonWelcomeBack, ui->pushButtonMigrationBack, ui->pushButtonDataBack,
+		ui->pushButtonPresetBack, ui->pushButtonFinishBack})
+	{
+		if(button->isVisible())
+		{
+			button->click();
+			return true;
+		}
+	}
+	return false;
+}
+#endif
+
 void FirstLaunchView::activateTabLanguage()
 {
 	ui->installerTabs->setCurrentWidget(ui->pageLanguageSelect);

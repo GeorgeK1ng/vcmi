@@ -1,11 +1,15 @@
 package eu.vcmi.vcmi;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.system.ErrnoException;
 import android.system.Os;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.widget.Toast;
 import androidx.annotation.Nullable;
 
 import eu.vcmi.vcmi.util.ActivityHelper;
@@ -30,6 +34,7 @@ public class ActivityMapEditor extends ActivityMapEditorBase
 	private static final int REQUEST_OPEN_FILE = 200;
 	private static final int REQUEST_SAVE_FILE = 201;
 
+	private TvQtInput tvInput;
 	private CountDownLatch pickerLatch;
 	private String pickerResultUri;
 
@@ -58,8 +63,28 @@ public class ActivityMapEditor extends ActivityMapEditorBase
 	public void onWindowFocusChanged(boolean hasFocus)
 	{
 		super.onWindowFocusChanged(hasFocus);
+		if (tvInput != null)
+			tvInput.setActive(hasFocus);
 		if (hasFocus)
 			ActivityHelper.applyImmersiveFullscreen(this);
+	}
+
+	@SuppressWarnings(Const.JNI_METHOD_SUPPRESS)
+	public void enableTvCursor()
+	{
+		tvInput = new TvQtInput(this);
+	}
+
+	@Override
+	public boolean dispatchGenericMotionEvent(final MotionEvent event)
+	{
+		return (tvInput != null && tvInput.dispatchGenericMotionEvent(event)) || super.dispatchGenericMotionEvent(event);
+	}
+
+	@Override
+	public boolean dispatchKeyEvent(final KeyEvent event)
+	{
+		return (tvInput != null && tvInput.dispatchKeyEvent(event)) || super.dispatchKeyEvent(event);
 	}
 
 	@Override
@@ -88,7 +113,7 @@ public class ActivityMapEditor extends ActivityMapEditorBase
 			Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
 			intent.addCategory(Intent.CATEGORY_OPENABLE);
 			intent.setType(mimeType);
-			startActivityForResult(intent, REQUEST_OPEN_FILE);
+			openPicker(intent, REQUEST_OPEN_FILE);
 		});
 
 		try { pickerLatch.await(); } catch (InterruptedException ignored) {}
@@ -137,7 +162,7 @@ public class ActivityMapEditor extends ActivityMapEditorBase
 			intent.addCategory(Intent.CATEGORY_OPENABLE);
 			intent.setType(mimeType);
 			intent.putExtra(Intent.EXTRA_TITLE, suggestedName);
-			startActivityForResult(intent, REQUEST_SAVE_FILE);
+			openPicker(intent, REQUEST_SAVE_FILE);
 		});
 
 		try { pickerLatch.await(); } catch (InterruptedException ignored) {}
@@ -177,6 +202,20 @@ public class ActivityMapEditor extends ActivityMapEditorBase
 		catch (Exception e)
 		{
 			e.printStackTrace();
+		}
+	}
+
+	private void openPicker(Intent intent, int requestCode)
+	{
+		try
+		{
+			startActivityForResult(intent, requestCode);
+		}
+		catch (ActivityNotFoundException e)
+		{
+			// Some TVs ship without DocumentsUI. Unblock the waiting Qt thread.
+			pickerLatch.countDown();
+			Toast.makeText(this, R.string.file_picker_unavailable, Toast.LENGTH_LONG).show();
 		}
 	}
 

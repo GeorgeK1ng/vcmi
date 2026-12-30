@@ -14,6 +14,7 @@ import android.provider.Settings;
 import android.system.ErrnoException;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
@@ -44,6 +45,8 @@ public class ActivityLauncher extends ActivityLauncherBase
     // qt requests permissions through this activity as well and counts its codes up from 0
     // (nextRequestCode() in qtbase/src/corelib/kernel/qjnihelpers.cpp), so stay out of that range
     private static final int REQUEST_NOTIFICATIONS = 4244;
+
+    private TvQtInput tvInput;
 
     public boolean justLaunched = true;
 
@@ -151,6 +154,8 @@ public class ActivityLauncher extends ActivityLauncherBase
     public void onWindowFocusChanged(boolean hasFocus)
     {
         super.onWindowFocusChanged(hasFocus);
+        if (tvInput != null)
+            tvInput.setActive(hasFocus);
 
         if (hasFocus)
             ActivityHelper.applyImmersiveFullscreen(this);
@@ -176,7 +181,19 @@ public class ActivityLauncher extends ActivityLauncherBase
             return true;
         }
 
-        return super.dispatchKeyEvent(event);
+        return (tvInput != null && tvInput.dispatchKeyEvent(event)) || super.dispatchKeyEvent(event);
+    }
+
+    @SuppressWarnings(Const.JNI_METHOD_SUPPRESS)
+    public void enableTvCursor()
+    {
+        tvInput = new TvQtInput(this);
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(final MotionEvent event)
+    {
+        return (tvInput != null && tvInput.dispatchGenericMotionEvent(event)) || super.dispatchGenericMotionEvent(event);
     }
 
     public void setGamepadStartEnabled(final boolean enabled)
@@ -193,17 +210,27 @@ public class ActivityLauncher extends ActivityLauncherBase
             return false;
 
         final int keyCode = event.getKeyCode();
+        if (tvInput != null)
+            return keyCode == KeyEvent.KEYCODE_BUTTON_START && event.getRepeatCount() == 0;
         return keyCode == KeyEvent.KEYCODE_BUTTON_A || keyCode == KeyEvent.KEYCODE_BUTTON_START;
+    }
+
+    private Intent childIntent(Class<?> activity)
+    {
+        Intent intent = new Intent(this, activity);
+        if (tvInput != null)
+            intent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
+        return intent;
     }
 
     public void onLaunchGameBtnPressed()
     {
-        startActivity(new Intent(ActivityLauncher.this, VcmiSDLActivity.class));
+        startActivity(childIntent(VcmiSDLActivity.class));
     }
 
     public void openMapEditor()
     {
-        startActivity(new Intent(ActivityLauncher.this, ActivityMapEditor.class));
+        startActivity(childIntent(ActivityMapEditor.class));
     }
 
     public void shareFile(String filePath)

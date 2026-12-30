@@ -30,6 +30,9 @@
 
 #include "lib/AsyncRunner.h"
 #include "lib/CConfigHandler.h"
+#ifdef VCMI_ANDROID
+#include "lib/CAndroidVMHelper.h"
+#endif
 
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_render.h>
@@ -38,7 +41,12 @@
 #include <SDL3/SDL_power.h>
 
 InputHandler::InputHandler()
+#ifdef VCMI_ANDROID
+	// SDL delivers TV remote input as mouse events.
+	: enableMouse(settings["input"]["enableMouse"].Bool() || CAndroidVMHelper::isTelevision())
+#else
 	: enableMouse(settings["input"]["enableMouse"].Bool())
+#endif
 	, enableTouch(settings["input"]["enableTouch"].Bool())
 	, enableController(settings["input"]["enableController"].Bool())
 	, currentInputMode(InputMode::KEYBOARD_AND_MOUSE)

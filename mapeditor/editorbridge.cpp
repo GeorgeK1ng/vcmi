@@ -24,7 +24,7 @@ static void initEditorResources()
 }
 #endif
 
-void openMapEditor(QWidget * parent)
+QWidget * openMapEditor(QWidget * parent)
 {
 #ifdef ENABLE_SINGLE_APP_BUILD
 	initEditorResources();
@@ -32,4 +32,5 @@ void openMapEditor(QWidget * parent)
 	auto * editorWindow = new EditorMainWindow(parent);
 	editorWindow->setAttribute(Qt::WA_DeleteOnClose);
 	Helper::showEditorWindow(editorWindow);
+	return editorWindow;
 }

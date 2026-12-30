@@ -30,6 +30,7 @@ int argcForClient;
 char ** argvForClient;
 #elif defined(VCMI_ANDROID)
 # include "android/androidutils.h"
+# include "helper.h"
 # ifdef ENABLE_EDITOR
 #  include "../mapeditor/editorbridge.h"
 # endif
@@ -73,10 +74,12 @@ int MAIN_EXPORT main(int argc, char * argv[])
 
 	launcher::prepare();
 
-#ifdef VCMI_ANDROID
+#if defined(VCMI_ANDROID) && defined(ENABLE_EDITOR)
 	if (qgetenv("VCMI_LAUNCH_MAP_EDITOR") == "1")
 	{
-		openMapEditor();
+		auto * editor = openMapEditor();
+		if(Helper::isAndroidTV())
+			Helper::installAndroidTvCursor(editor, [editor]() { editor->close(); });
 		result = app.exec();
 		// Qt event loop has ended but the Android Activity stays alive,
 		// leaving a black screen. Terminate the editor process.
