@@ -1041,7 +1041,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d неделя",
 	"vcmi.optionsTab.simturns.weeks.2": " %d недель",
 	"vcmi.optionsTab.simturnsAI.help": "{Одновременные ходы ИИ}\nЭкспериментальная настройка. Позволяет ИИ-игрокам действовать одновременно с игроком-человеком, когда включены одновременные ходы.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Экспериментально) Одновременные ходы ИИ",
+	"vcmi.optionsTab.simturnsAI.hover": "Одновременные ходы ИИ (Экспериментально)",
 	"vcmi.optionsTab.simturnsMax.help": "Играйте одновременно в течение указанного количества дней или пока не войдете в контакт с другим игроком.",
 	"vcmi.optionsTab.simturnsMax.hover": "Не более чем",
 	"vcmi.optionsTab.simturnsMin.help": "Играйте одновременно в течение указанного количества дней. Контакты между игроками в этот период заблокированы.",

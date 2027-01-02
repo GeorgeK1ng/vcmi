@@ -4,7 +4,7 @@
 		{
 			"name": "background",
 			"type": "picture",
-			"image": "ADVOPTBK",
+			"image": "PlayerOptionsBackgroundClear",
 			"position": {"x": 0, "y": 6}
 		},
 
@@ -109,21 +109,4 @@
 		},
 	],
 
-	"variables":
-	{
-		"timerPresets" :
-		[
-			[0,   60, 0, 0, false, false],
-			[0,  120, 0, 0, false, false],
-			[0,  240, 0, 0, false, false],
-			[0,  360, 0, 0, false, false],
-			[0,  480, 0, 0, false, false],
-			[0,  600, 0, 0, false, false],
-			[0,  900, 0, 0, false, false],
-			[0, 1200, 0, 0, false, false],
-			[0, 1500, 0, 0, false, false],
-			[0, 1800, 0, 0, false, false],
-			[0,    0, 0, 0, false, false],
-		]
-	}
 }

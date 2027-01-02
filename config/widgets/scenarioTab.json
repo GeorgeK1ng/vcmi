@@ -2,18 +2,30 @@
 	"items":
 	[
 		{
+			"name": "background",
+			"type": "picture",
+			"image": "SCSelBckC.png",
+			"position": {"x": 0, "y": 6}
+		},
+		{
+			"name": "labelMapSizesBackground",
+			"type": "picture",
+			"image": "SCSelTxtBck.png",
+			"position": {"x": 21, "y": 53}
+		},
+		{
 			"name": "labelMapSizes",
 			"type": "label",
 			"font": "small",
 			"alignment": "center",
 			"color": "yellow",
 			"text": "core.genrltxt.510",
-			"position": {"x": 87, "y": 62}
+			"position": {"x": 87, "y": 67}
 		},
 		{
 			"name": "groupMapSizeFilters",
 			"type": "toggleGroup",
-			"position": {"x": 0, "y": 0},
+			"position": {"x": 0, "y": 1},
 			"selected": 0,
 			"callback": "filterMapSize",
 			"items":
@@ -22,41 +34,46 @@
 					"type": "toggleButton",
 					"index": 36,
 					"image": "SCSMBUT.DEF",
+					"imageOrder": [0, 1, 1, 1],
 					"help": "core.help.54",
 					"hotkey": "mapsSizeS",
-					"position": {"x": 158, "y": 46}
+					"position": {"x": 158, "y": 50}
 				},
 				{
 					"type": "toggleButton",
 					"index": 72,
 					"image": "SCMDBUT.DEF",
+					"imageOrder": [0, 1, 1, 1],
 					"help": "core.help.55",
 					"hotkey": "mapsSizeM",
-					"position": {"x": 205, "y": 46}
+					"position": {"x": 205, "y": 50}
 				},
 				{
 					"type": "toggleButton",
 					"index": 108,
 					"image": "SCLGBUT.DEF",
+					"imageOrder": [0, 1, 1, 1],
 					"help": "core.help.56",
 					"hotkey": "mapsSizeL",
-					"position": {"x": 252, "y": 46}
+					"position": {"x": 252, "y": 50}
 				},
 				{
 					"type": "toggleButton",
 					"index": 144,
 					"image": "SCXLBUT.DEF",
+					"imageOrder": [0, 1, 1, 1],
 					"help": "core.help.57",
 					"hotkey": "mapsSizeXl",
-					"position": {"x": 299, "y": 46}
+					"position": {"x": 299, "y": 50}
 				},
 				{
 					"type": "toggleButton",
 					"index": 0,
 					"image": "SCALBUT.DEF",
+					"imageOrder": [0, 1, 1, 1],
 					"help": "core.help.58",
 					"hotkey": "mapsSizeAll",
-					"position": {"x": 346, "y": 46}
+					"position": {"x": 346, "y": 50}
 				}
 			]
 		}

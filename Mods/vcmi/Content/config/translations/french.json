@@ -995,7 +995,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d semaine",
 	"vcmi.optionsTab.simturns.weeks.2": " %d semaines",
 	"vcmi.optionsTab.simturnsAI.help": "{Tours simultanés avec l'IA}\nOption expérimentale. Autorise le joueur IA d’agir en même temps de le joueur humain lorsque les tours simultanés sont activés.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Expérimental) Tours simultanés avec l'IA",
+	"vcmi.optionsTab.simturnsAI.hover": "Tours simultanés avec l'IA (Expérimental)",
 	"vcmi.optionsTab.simturnsMax.help": "Joue simultanément pour un nombre spécifique de jours ou jusqu'à une rencontre avec un autre joueur.",
 	"vcmi.optionsTab.simturnsMax.hover": "Au plus pour",
 	"vcmi.optionsTab.simturnsMin.help": "Joue simultanément pour un nombre spécifique de jours. Les rencontres entre joueurs sont désactivées.",

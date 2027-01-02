@@ -1024,7 +1024,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d tydzień",
 	"vcmi.optionsTab.simturns.weeks.2": " %d tygodnie",
 	"vcmi.optionsTab.simturnsAI.help": "{Równoczesne tury graczy AI}\nOpcja eksperymentalna. Pozwala graczom sterowanym przez komputer wykonywać akcje w tym samym czasie co gracz ludzki gdy jednoczesne tury są włączone.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Eksperymentalne) Równoczesne tury graczy AI",
+	"vcmi.optionsTab.simturnsAI.hover": "Równoczesne tury graczy AI (Eksperymentalne)",
 	"vcmi.optionsTab.simturnsMax.help": "Graj równocześnie przez określoną liczbę dni lub do momentu napotkania innego gracza.",
 	"vcmi.optionsTab.simturnsMax.hover": "Maksimum",
 	"vcmi.optionsTab.simturnsMin.help": "Graj równocześnie przez określoną liczbę dni. Kontakt pomiędzy graczami do tego czasu jest zablokowany.",

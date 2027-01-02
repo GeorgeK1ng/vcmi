@@ -1025,7 +1025,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d hét",
 	"vcmi.optionsTab.simturns.weeks.2": " %d hét",
 	"vcmi.optionsTab.simturnsAI.help": "{MI egyidejű körei}\nKísérleti beállítás. Lehetővé teszi, hogy az MI játékosok az emberi játékossal egy időben cselekedjenek, ha az egyidejű körök engedélyezve vannak.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Kísérleti) MI egyidejű körei",
+	"vcmi.optionsTab.simturnsAI.hover": "MI egyidejű körei (Kísérleti)",
 	"vcmi.optionsTab.simturnsMax.help": "Egyidejű játék a megadott napokig, vagy egy másik játékossal való találkozásig.",
 	"vcmi.optionsTab.simturnsMax.hover": "Legfeljebb eddig",
 	"vcmi.optionsTab.simturnsMin.help": "Egyidejű játék a megadott napokig. Ez idő alatt a játékosok közötti találkozás blokkolva van.",

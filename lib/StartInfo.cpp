@@ -262,6 +262,7 @@ void BattleOnlyModeStartInfo::serializeJson(JsonSerializeFormat & handler)
 {
 	handler.serializeId("selectedTerrain", selectedTerrain);
 	handler.serializeId("selectedTown", selectedTown);
+	handler.serializeBool("bluePlayerFirst", bluePlayerFirst, true);
 	if(!handler.saving && selectedTown == FactionID::NONE)
 		selectedTown = FactionID::ANY;
 

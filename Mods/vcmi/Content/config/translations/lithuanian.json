@@ -943,7 +943,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d savaitė",
 	"vcmi.optionsTab.simturns.weeks.2": " %d savaitės",
 	"vcmi.optionsTab.simturnsAI.help": "{Simultaneous AI Turns}\nEksperimentinis variantas. Leidžia dirbtinio intelekto žaidėjams veikti tuo pačiu metu kaip ir žaidėjui, kai įjungti vienalaikiai posūkiai.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Eksperimentinis) Vienalaikiai AI posūkiai",
+	"vcmi.optionsTab.simturnsAI.hover": "Vienalaikiai AI posūkiai (Eksperimentinis)",
 	"vcmi.optionsTab.simturnsMax.help": "Žaiskite vienu metu nurodytą dienų skaičių arba tol, kol susisieksite su kitu žaidėju.",
 	"vcmi.optionsTab.simturnsMax.hover": "Daugiausia už",
 	"vcmi.optionsTab.simturnsMin.help": "Žaisti vienu metu nurodytą dienų skaičių. Ryšiai tarp žaidėjų šiuo laikotarpiu yra blokuojami.",

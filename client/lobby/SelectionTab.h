@@ -66,11 +66,12 @@ class SelectionTab : public CIntObject
 		std::shared_ptr<CAnimImage> iconVictoryCondition;
 		std::shared_ptr<CAnimImage> iconLossCondition;
 		std::shared_ptr<CPicture> pictureEmptyLine;
+		std::shared_ptr<CPicture> pictureFolderBackground;
 		std::shared_ptr<CLabel> labelName;
 
 		const int LABEL_POS_X = 184;
 
-		ListItem(Point position);
+		ListItem(Point position, bool campaignEnhanced, int row);
 		void updateItem(std::shared_ptr<ElementInfo> info = {}, bool selected = false);
 	};
 	std::vector<std::shared_ptr<ListItem>> listItems;
@@ -160,19 +161,22 @@ public:
 	bool checkNameFilter(const std::string & fullstring) const;
 
 private:
-	std::shared_ptr<CPicture> background;
+	std::shared_ptr<CPicture> listHeaderBackground;
 	std::shared_ptr<CSlider> slider;
 	std::vector<std::shared_ptr<CButton>> buttonsSortBy;
 	std::shared_ptr<CLabel> labelTabTitle;
 	std::shared_ptr<CTextInput> searchInput;
-	std::shared_ptr<CLabel> searchBoxLabel;
-	std::shared_ptr<FilledTexturePlayerColored> searchWidgetBackground;
-	std::shared_ptr<TransparentFilledRectangle> searchInputRectangle;
+	std::shared_ptr<CLabel> searchDescription;
+	std::string searchPlaceholder;
+	std::shared_ptr<CPicture> searchWidgetBackground;
+	std::shared_ptr<CPicture> searchWidgetIcon;
+	std::shared_ptr<CButton> searchClearButton;
+	void updateSearchFilter(const std::string & text);
 	ESelectionScreen tabType;
 	Rect inputNameRect;
 	int positionsToShow;
 
-	std::shared_ptr<CButton> buttonDeleteMode;
+	std::shared_ptr<CToggleButton> buttonDeleteMode;
 	std::shared_ptr<ScenarioTabConfigurable> scenarioTabConfigurable;
 	bool deleteMode;
 

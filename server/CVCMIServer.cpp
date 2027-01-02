@@ -654,6 +654,20 @@ void CVCMIServer::updateStartInfoOnMapChange(std::shared_ptr<CMapInfo> mapInfo, 
 			}
 		}
 
+		// Battle mode keeps the host attached to the blue player and the opponent
+		// attached to red. Their complete lobby blocks may change vertical order,
+		// but moving a block must not exchange its controller or army preset.
+		if(mi->mapHeader->battleOnly && battleOnlyModeStartInfo)
+		{
+			auto red = si->playerInfos.find(PlayerColor(0));
+			auto blue = si->playerInfos.find(PlayerColor(1));
+			if(red != si->playerInfos.end() && blue != si->playerInfos.end())
+			{
+				std::swap(red->second.connectedPlayerIDs, blue->second.connectedPlayerIDs);
+				std::swap(red->second.name, blue->second.name);
+			}
+		}
+
 		if(mi->isRandomMap && mapGenOpts)
 			si->mapGenOptions = std::shared_ptr<CMapGenOptions>(mapGenOpts);
 		else

@@ -835,7 +835,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d săptămână",
 	"vcmi.optionsTab.simturns.weeks.2": " %d săptămâni",
 	"vcmi.optionsTab.simturnsAI.help": "{Ture simultane AI}\nOpțiune experimentală. Permite jucătorilor AI să acționeze în același timp cu jucătorul uman când turele simultane sunt activate.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Experimental) Ture simultane AI",
+	"vcmi.optionsTab.simturnsAI.hover": "Ture simultane AI (Experimental)",
 	"vcmi.optionsTab.simturnsMax.help": "Joacă simultan pentru numărul specificat de zile sau până la contactul cu alt jucător.",
 	"vcmi.optionsTab.simturnsMax.hover": "Cel mult pentru",
 	"vcmi.optionsTab.simturnsMin.help": "Joacă simultan pentru numărul specificat de zile. Contactele între jucători în această perioadă sunt blocate.",

@@ -4,7 +4,7 @@
 		{
 			"name": "background",
 			"type": "picture",
-			"image": "RANMAPBK",
+			"image": "RandomMapBackgroundClear",
 			"position": {"x": 0, "y": 6}
 		},
 
@@ -35,13 +35,13 @@
 			"alignment": "center",
 			"color": "white",
 			"text": "core.genrltxt.752",
-			"position": {"x": 104, "y": 97}
+			"position": {"x": 104, "y": 96}
 		},
 
 		{
 			"name": "groupMapSize",
 			"type": "toggleGroup",
-			"position": {"x": 158, "y": 81},
+			"position": {"x": 158, "y": 80},
 			"items":
 			[
 				{
@@ -85,7 +85,7 @@
 			"name": "buttonTwoLevels",
 			"type": "toggleButton",
 			"image": "RANUNDR",
-			"position": {"x": 346, "y": 81},
+			"position": {"x": 346, "y": 80},
 			"selected": true,
 			"callback": "toggleTwoLevels"
 		},
@@ -93,7 +93,7 @@
 		{
 			"name": "groupMaxPlayers",
 			"type": "toggleGroup",
-			"position": {"x": 67, "y": 153},
+			"position": {"x": 67, "y": 151},
 			"items": 
 			[
 				{
@@ -168,7 +168,7 @@
 		{
 			"name": "groupMaxTeams",
 			"type": "toggleGroup",
-			"position": {"x": 67, "y": 219},
+			"position": {"x": 67, "y": 217},
 			"items": 
 			[
 				{

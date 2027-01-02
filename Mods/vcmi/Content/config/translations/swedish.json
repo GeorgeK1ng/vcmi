@@ -1027,7 +1027,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d vecka",
 	"vcmi.optionsTab.simturns.weeks.2": " %d veckor",
 	"vcmi.optionsTab.simturnsAI.help": "{Samtidiga AI-turomgångar}\nExperimentellt alternativ. Möjliggör för AI-spelarna att agera samtidigt med den mänskliga spelaren när samtidiga AI-turomgångar är aktiverat.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Experimentell) Samtidiga AI-turomgångar",
+	"vcmi.optionsTab.simturnsAI.hover": "Samtidiga AI-turomgångar (Experimentell)",
 	"vcmi.optionsTab.simturnsMax.help": "Spela samtidigt under ett angivet antal dagar eller tills du kommer i kontakt med en annan spelare.",
 	"vcmi.optionsTab.simturnsMax.hover": "Högst i",
 	"vcmi.optionsTab.simturnsMin.help": "Spela samtidigt som andra spelare under ett angivet antal dagar. Närkontakt mellan spelare är blockerade under denna tid.",

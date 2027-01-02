@@ -28,7 +28,7 @@
 		"name": "timerPresetSelector",
 		"type": "comboBox",
 		"image": "lobby/dropdown",
-		"imageOrder": [0, 0, 0, 0],
+		"imageOrder": [0, 1, 1, 0],
 		"items":
 		[
 			{
@@ -325,7 +325,7 @@
 		"name": "timerPresetSelector",
 		"type": "comboBox",
 		"image": "lobby/dropdown",
-		"imageOrder": [0, 0, 0, 0],
+		"imageOrder": [0, 1, 1, 0],
 		"items":
 		[
 			{

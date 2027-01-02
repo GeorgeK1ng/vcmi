@@ -930,7 +930,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": " %d 週間",
 	"vcmi.optionsTab.simturns.weeks.2": " %d 週間",
 	"vcmi.optionsTab.simturnsAI.help": "{同時AIターン}\n実験的なオプションです。同時ターンが有効になっている時に、AIプレイヤーが人間プレイヤーと同時に行動することを許可します。",
-	"vcmi.optionsTab.simturnsAI.hover": "(実験的) 同時AIターン",
+	"vcmi.optionsTab.simturnsAI.hover": "同時AIターン (実験的)",
 	"vcmi.optionsTab.simturnsMax.help": "指定された日数、または他のプレイヤーと接触するまで、同時にプレイします。",
 	"vcmi.optionsTab.simturnsMax.hover": "最大で",
 	"vcmi.optionsTab.simturnsMin.help": "指定された日数、同時にプレイしてください。この期間中、プレイヤー間の連絡はブロックされます。",

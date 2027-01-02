@@ -1,0 +1,27 @@
+{
+	"timerPresets": [
+		{"id":"unlimited", "text":"vcmi.optionsTab.turnTime.unlimited", "baseTimer":0, "turnTimer":0, "battleTimer":0, "unitTimer":0, "accumulatingTurnTimer":false, "accumulatingUnitTimer":false},
+		{"id":"classic1", "text":"vcmi.optionsTab.turnTime.classic.1", "baseTimer":0, "turnTimer":60, "battleTimer":0, "unitTimer":0, "accumulatingTurnTimer":false, "accumulatingUnitTimer":false},
+		{"id":"classic2", "text":"vcmi.optionsTab.turnTime.classic.2", "baseTimer":0, "turnTimer":120, "battleTimer":0, "unitTimer":0, "accumulatingTurnTimer":false, "accumulatingUnitTimer":false},
+		{"id":"classic5", "text":"vcmi.optionsTab.turnTime.classic.5", "baseTimer":0, "turnTimer":300, "battleTimer":0, "unitTimer":0, "accumulatingTurnTimer":false, "accumulatingUnitTimer":false},
+		{"id":"classic10", "text":"vcmi.optionsTab.turnTime.classic.10", "baseTimer":0, "turnTimer":600, "battleTimer":0, "unitTimer":0, "accumulatingTurnTimer":false, "accumulatingUnitTimer":false},
+		{"id":"classic20", "text":"vcmi.optionsTab.turnTime.classic.20", "baseTimer":0, "turnTimer":1200, "battleTimer":0, "unitTimer":0, "accumulatingTurnTimer":false, "accumulatingUnitTimer":false},
+		{"id":"classic30", "text":"vcmi.optionsTab.turnTime.classic.30", "baseTimer":0, "turnTimer":1800, "battleTimer":0, "unitTimer":0, "accumulatingTurnTimer":false, "accumulatingUnitTimer":false},
+		{"id":"chess20", "text":"vcmi.optionsTab.turnTime.chess.20", "baseTimer":1200, "turnTimer":600, "battleTimer":120, "unitTimer":0, "accumulatingTurnTimer":true, "accumulatingUnitTimer":false},
+		{"id":"chess16", "text":"vcmi.optionsTab.turnTime.chess.16", "baseTimer":960, "turnTimer":480, "battleTimer":90, "unitTimer":0, "accumulatingTurnTimer":true, "accumulatingUnitTimer":false},
+		{"id":"chess8", "text":"vcmi.optionsTab.turnTime.chess.8", "baseTimer":480, "turnTimer":240, "battleTimer":60, "unitTimer":0, "accumulatingTurnTimer":true, "accumulatingUnitTimer":false},
+		{"id":"chess4", "text":"vcmi.optionsTab.turnTime.chess.4", "baseTimer":240, "turnTimer":120, "battleTimer":30, "unitTimer":0, "accumulatingTurnTimer":true, "accumulatingUnitTimer":false},
+		{"id":"chess2", "text":"vcmi.optionsTab.turnTime.chess.2", "baseTimer":120, "turnTimer":60, "battleTimer":15, "unitTimer":0, "accumulatingTurnTimer":true, "accumulatingUnitTimer":false},
+		{"id":"chess1", "text":"vcmi.optionsTab.turnTime.chess.1", "baseTimer":60, "turnTimer":60, "battleTimer":0, "unitTimer":0, "accumulatingTurnTimer":true, "accumulatingUnitTimer":false}
+	],
+	"simturnsPresets": [
+		{"id":"none", "text":"vcmi.optionsTab.simturns.none", "optionalTurns":0, "requiredTurns":0, "allowHumanWithAI":false},
+		{"id":"untilContact", "text":"vcmi.optionsTab.simturns.tillContactMax", "optionalTurns":999, "requiredTurns":0, "allowHumanWithAI":false},
+		{"id":"weekContact", "text":"vcmi.optionsTab.simturns.tillContact1", "optionalTurns":7, "requiredTurns":0, "allowHumanWithAI":false},
+		{"id":"twoWeeksContact", "text":"vcmi.optionsTab.simturns.tillContact2", "optionalTurns":14, "requiredTurns":0, "allowHumanWithAI":false},
+		{"id":"monthContact", "text":"vcmi.optionsTab.simturns.tillContact4", "optionalTurns":28, "requiredTurns":0, "allowHumanWithAI":false},
+		{"id":"weekBlocked", "text":"vcmi.optionsTab.simturns.blocked1", "optionalTurns":7, "requiredTurns":7, "allowHumanWithAI":false},
+		{"id":"twoWeeksBlocked", "text":"vcmi.optionsTab.simturns.blocked2", "optionalTurns":14, "requiredTurns":14, "allowHumanWithAI":false},
+		{"id":"monthBlocked", "text":"vcmi.optionsTab.simturns.blocked4", "optionalTurns":28, "requiredTurns":28, "allowHumanWithAI":false}
+	]
+}

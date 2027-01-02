@@ -21,6 +21,9 @@
 #include "../CServerHandler.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
+#include "../windows/InfoWindows.h"
+#include "../windows/GUIClasses.h"
+#include "../gui/WindowHandler.h"
 
 #include "../../lib/StartInfo.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
@@ -37,6 +40,17 @@ static std::string timeToString(int time)
 	return ss.str();
 };
 
+static const JsonNode & presetField(const JsonNode & preset, const char * name)
+{
+	return preset[name];
+}
+
+static std::string presetText(const JsonNode & preset)
+{
+	const auto & value = presetField(preset, "text");
+	return value.isString() ? value.String() : std::string();
+}
+
 
 std::vector<TurnTimerInfo> OptionsTabBase::getTimerPresets() const
 {
@@ -45,12 +59,12 @@ std::vector<TurnTimerInfo> OptionsTabBase::getTimerPresets() const
 	for (auto const & tpreset : variables["timerPresets"].Vector())
 	{
 		TurnTimerInfo tinfo;
-		tinfo.baseTimer = tpreset[0].Integer() * 1000;
-		tinfo.turnTimer = tpreset[1].Integer() * 1000;
-		tinfo.battleTimer = tpreset[2].Integer() * 1000;
-		tinfo.unitTimer = tpreset[3].Integer() * 1000;
-		tinfo.accumulatingTurnTimer = tpreset[4].Bool();
-		tinfo.accumulatingUnitTimer = tpreset[5].Bool();
+		tinfo.baseTimer = presetField(tpreset, "baseTimer").Integer() * 1000;
+		tinfo.turnTimer = presetField(tpreset, "turnTimer").Integer() * 1000;
+		tinfo.battleTimer = presetField(tpreset, "battleTimer").Integer() * 1000;
+		tinfo.unitTimer = presetField(tpreset, "unitTimer").Integer() * 1000;
+		tinfo.accumulatingTurnTimer = presetField(tpreset, "accumulatingTurnTimer").Bool();
+		tinfo.accumulatingUnitTimer = presetField(tpreset, "accumulatingUnitTimer").Bool();
 		result.push_back(tinfo);
 	}
 	return result;
@@ -63,9 +77,9 @@ std::vector<SimturnsInfo> OptionsTabBase::getSimturnsPresets() const
 	for (auto const & tpreset : variables["simturnsPresets"].Vector())
 	{
 		SimturnsInfo tinfo;
-		tinfo.optionalTurns = tpreset[0].Integer();
-		tinfo.requiredTurns = tpreset[1].Integer();
-		tinfo.allowHumanWithAI = tpreset[2].Bool();
+		tinfo.optionalTurns = presetField(tpreset, "optionalTurns").Integer();
+		tinfo.requiredTurns = presetField(tpreset, "requiredTurns").Integer();
+		tinfo.allowHumanWithAI = presetField(tpreset, "allowHumanWithAI").Bool();
 		result.push_back(tinfo);
 	}
 	return result;
@@ -238,7 +252,13 @@ OptionsTabBase::OptionsTabBase(const JsonPath & configPath)
 		}
 	});
 
-	const JsonNode config(configPath);
+	JsonNode config(configPath);
+	JsonNode presetConfig(JsonPath::builtin("config/turnPresets.json"));
+	if(!presetConfig.isNull())
+	{
+		config["variables"]["timerPresets"] = presetConfig["timerPresets"];
+		config["variables"]["simturnsPresets"] = presetConfig["simturnsPresets"];
+	}
 	build(config);
 
 	//set timers combo box callbacks
@@ -297,6 +317,11 @@ OptionsTabBase::OptionsTabBase(const JsonPath & configPath)
 
 	if(auto w = widget<ComboBox>("simturnsPresetSelector"))
 	{
+		const auto getPresetText = [this](size_t index)
+		{
+			return presetText(variables["simturnsPresets"].Vector().at(index));
+		};
+		w->getItemText = [this, getPresetText](int, const void * item){ return LIBRARY->generaltexth->translate(getPresetText(reinterpret_cast<size_t>(item))); };
 		w->onConstructItems = [this](std::vector<const void *> & curItems)
 		{
 			for (size_t i = 0; i < variables["simturnsPresets"].Vector().size(); ++i)
@@ -309,10 +334,28 @@ OptionsTabBase::OptionsTabBase(const JsonPath & configPath)
 		};
 
 		w->setEnabled(!ENGINE->isDemoData());
+		w->addCallback([this, setSimturnsPresetCallback, getPresetText]
+		{
+			std::vector<std::string> texts;
+			for(size_t i = 0; i < getSimturnsPresets().size(); ++i)
+				texts.push_back(LIBRARY->generaltexth->translate(getPresetText(i)));
+			ENGINE->windows().popWindows(1);
+			auto window = std::make_shared<CObjectListWindow>(texts, nullptr,
+				LIBRARY->generaltexth->translate("vcmi.optionsTab.simturns.select"),
+				LIBRARY->generaltexth->translate("vcmi.optionsTab.simturns.select"),
+				[setSimturnsPresetCallback](int index){ setSimturnsPresetCallback(index); }, 0,
+				std::vector<std::shared_ptr<IImage>>(), true, true);
+			window->onPopup = [this, getPresetText](int index){ CRClickPopup::createAndPush(LIBRARY->generaltexth->translate(getPresetText(index))); };
+			ENGINE->windows().pushWindow(window);
+		});
 	}
 
 	if(auto w = widget<ComboBox>("timerPresetSelector"))
 	{
+		const auto getPresetText = [this](size_t index){
+			return presetText(variables["timerPresets"].Vector().at(index));
+		};
+		w->getItemText = [this, getPresetText](int, const void * item){ return LIBRARY->generaltexth->translate(getPresetText(reinterpret_cast<size_t>(item))); };
 		w->onConstructItems = [this](std::vector<const void *> & curItems)
 		{
 			for (size_t i = 0; i < variables["timerPresets"].Vector().size(); ++i)
@@ -325,6 +368,20 @@ OptionsTabBase::OptionsTabBase(const JsonPath & configPath)
 		};
 
 		w->setEnabled(!ENGINE->isDemoData());
+		w->addCallback([this, setTimerPresetCallback, getPresetText]
+		{
+			std::vector<std::string> texts;
+			for(size_t i = 0; i < getTimerPresets().size(); ++i)
+				texts.push_back(LIBRARY->generaltexth->translate(getPresetText(i)));
+			ENGINE->windows().popWindows(1);
+			auto window = std::make_shared<CObjectListWindow>(texts, nullptr,
+				LIBRARY->generaltexth->translate("vcmi.optionsTab.turnTime.select"),
+				LIBRARY->generaltexth->translate("vcmi.optionsTab.turnTime.select"),
+				[setTimerPresetCallback](int index){ setTimerPresetCallback(index); }, 0,
+				std::vector<std::shared_ptr<IImage>>(), true, true);
+			window->onPopup = [this, getPresetText](int index){ CRClickPopup::createAndPush(LIBRARY->generaltexth->translate(getPresetText(index))); };
+			ENGINE->windows().pushWindow(window);
+		});
 	}
 }
 

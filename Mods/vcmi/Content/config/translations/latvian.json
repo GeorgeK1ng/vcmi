@@ -891,7 +891,7 @@
 	"vcmi.optionsTab.simturns.weeks.1": "%d nedēļa",
 	"vcmi.optionsTab.simturns.weeks.2": "%d nedēļas",
 	"vcmi.optionsTab.simturnsAI.help": "{Vienlaicīgi gājieni}\nEksperimentāla opcija. Ļauj AI spēlētājiem darboties vienlaikus ar cilvēka spēlētāju, ja ir iespējoti vienlaicīgi gājieni.",
-	"vcmi.optionsTab.simturnsAI.hover": "(Eksperimentāli) vienlaicīgi AI pagriezieni",
+	"vcmi.optionsTab.simturnsAI.hover": "Vienlaicīgi AI pagriezieni (Eksperimentāli)",
 	"vcmi.optionsTab.simturnsMax.help": "Spēlējiet vienlaicīgi noteiktu dienu skaitu vai līdz kontaktam ar citu spēlētāju",
 	"vcmi.optionsTab.simturnsMax.hover": "Maksimāli par",
 	"vcmi.optionsTab.simturnsMin.help": "Spēlējiet vienlaicīgi noteiktu dienu skaitu. Šajā periodā spēlētāju savstarpējie kontakti ir bloķēti.",

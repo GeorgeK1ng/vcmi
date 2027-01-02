@@ -6,15 +6,8 @@
 		{
 			"name": "background",
 			"type": "picture",
-			"image": "AdventureOptionsBackgroundClear",
+			"image": "ExtraOptionsBackgroundClear",
 			"position": {"x": 0, "y": 6}
-		},
-		{
-			"name": "textureCampaignOverdraw",
-			"type": "texture",
-			"color" : "blue", 
-			"image": "DIBOXBCK",
-			"rect": {"x": 391, "y": 14, "w": 82, "h": 569}
 		},
 		{
 			"name": "labelTitle",
@@ -39,12 +32,13 @@
 			"name": "ExtraOptionsButtons",
 			"type" : "verticalLayout",
 			"customType" : "toggleButton",
-			"position": {"x": 70, "y": 100},
+			"position": {"x": 62, "y": 100},
 			"items":
 			[
 				{
 					"name": "buttonCheatAllowed",
 					"image": "lobby/checkbox",
+					"redrawParent": true,
 					"callback" : "setCheatAllowed",
 					"help" : "vcmi.optionsTab.cheatAllowed",
 					"selected" : true
@@ -52,6 +46,7 @@
 				{
 					"name": "buttonUnlimitedReplay",
 					"image": "lobby/checkbox",
+					"redrawParent": true,
 					"callback" : "setUnlimitedReplay",
 					"help" : "vcmi.optionsTab.unlimitedReplay",
 					"selected" : true
@@ -59,6 +54,7 @@
 				{
 					"name": "buttonRecordGame",
 					"image": "lobby/checkbox",
+					"redrawParent": true,
 					"callback" : "setRecordGame",
 					"help" : "vcmi.optionsTab.recordGame",
 					"selected" : false
@@ -69,7 +65,7 @@
 			"name": "ExtraOptionsLabels",
 			"type" : "verticalLayout",
 			"customType" : "label",
-			"position": {"x": 110, "y": 103},
+			"position": {"x": 102, "y": 103},
 			"items":
 			[
 				{

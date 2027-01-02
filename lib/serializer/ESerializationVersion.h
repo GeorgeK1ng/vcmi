@@ -82,13 +82,14 @@ enum class ESerializationVersion : int32_t
 	MAP_ALLOWED_DIFFICULTIES, // map header may restrict difficulties available to player
 	LOBBY_CAMPAIGN_ON_SERVER, // server loads campaigns by name and prepares their next scenario itself
 	CAMPAIGN_STATIC_DATA, // campaign state refers to its campaign by pointer, shared between start infos
+	BATTLE_ONLY_PLAYER_ORDER, // battle-only lobby synchronizes which player occupies the first slot
 
 	RELEASE_170 = HOTA_MAP_STACK_COUNT,
 	RELEASE_174 = CUSTOM_GARRISON_TITLE,
 
 	MINIMAL = RELEASE_170,
-	MINIMAL_LOBBY = CAMPAIGN_STATIC_DATA, // client and server of lobby reject each other below this version
-	CURRENT = CAMPAIGN_STATIC_DATA,
+	MINIMAL_LOBBY = BATTLE_ONLY_PLAYER_ORDER, // client and server of lobby reject each other below this version
+	CURRENT = BATTLE_ONLY_PLAYER_ORDER,
 };
 
 static_assert(ESerializationVersion::MINIMAL <= ESerializationVersion::CURRENT, "Invalid serialization version definition!");
