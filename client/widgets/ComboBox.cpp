@@ -162,8 +162,15 @@ ComboBox::ComboBox(Point position, const AnimationPath & defName, const std::pai
 {
 	addCallback([this, dropDownDescriptor, dropDownPosition]()
 	{
+		if(!dropDownEnabled)
+			return;
 		ENGINE->windows().createAndPushWindow<ComboBox::DropDown>(dropDownDescriptor, *this, dropDownPosition);
 	});
+}
+
+void ComboBox::setDropDownEnabled(bool enabled)
+{
+	dropDownEnabled = enabled;
 }
 
 void ComboBox::setItem(const void * item)

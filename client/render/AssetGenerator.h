@@ -102,6 +102,7 @@ private:
 	AnimationLayoutMap createHWBUT2();
 	CanvasPtr createLobbyDropdownButton(int frame) const;
 	CanvasPtr createLobbyDeleteButton(bool pressed) const;
+	CanvasPtr createLobbyCheckboxFrame(int frame, const Rect & sourceRect) const;
 	CanvasPtr createGateListColored(PlayerColor color, PlayerColor backColor) const;
 	CanvasPtr createHeroSlotsColored(PlayerColor backColor) const;
 	CanvasPtr createStackArtifactIndicator(const Point & size) const;

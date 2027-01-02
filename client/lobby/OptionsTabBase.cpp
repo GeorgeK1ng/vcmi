@@ -317,6 +317,7 @@ OptionsTabBase::OptionsTabBase(const JsonPath & configPath)
 
 	if(auto w = widget<ComboBox>("simturnsPresetSelector"))
 	{
+		w->setDropDownEnabled(false);
 		const auto getPresetText = [this](size_t index)
 		{
 			return presetText(variables["simturnsPresets"].Vector().at(index));
@@ -352,6 +353,7 @@ OptionsTabBase::OptionsTabBase(const JsonPath & configPath)
 
 	if(auto w = widget<ComboBox>("timerPresetSelector"))
 	{
+		w->setDropDownEnabled(false);
 		const auto getPresetText = [this](size_t index){
 			return presetText(variables["timerPresets"].Vector().at(index));
 		};

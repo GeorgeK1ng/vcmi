@@ -38,7 +38,6 @@
 				{
 					"name": "buttonCheatAllowed",
 					"image": "lobby/checkbox",
-					"redrawParent": true,
 					"callback" : "setCheatAllowed",
 					"help" : "vcmi.optionsTab.cheatAllowed",
 					"selected" : true
@@ -46,7 +45,6 @@
 				{
 					"name": "buttonUnlimitedReplay",
 					"image": "lobby/checkbox",
-					"redrawParent": true,
 					"callback" : "setUnlimitedReplay",
 					"help" : "vcmi.optionsTab.unlimitedReplay",
 					"selected" : true
@@ -54,7 +52,6 @@
 				{
 					"name": "buttonRecordGame",
 					"image": "lobby/checkbox",
-					"redrawParent": true,
 					"callback" : "setRecordGame",
 					"help" : "vcmi.optionsTab.recordGame",
 					"selected" : false

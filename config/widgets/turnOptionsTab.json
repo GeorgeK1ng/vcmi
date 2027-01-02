@@ -135,7 +135,6 @@
 			"type": "toggleButton",
 			"image": "lobby/checkbox",
 			"imageOrder": [0, 1, 0, 1],
-			"redrawParent": true,
 			"callback" : "setTurnTimerAccumulate"
 		},
 		{
@@ -144,7 +143,6 @@
 			"type": "toggleButton",
 			"image": "lobby/checkbox",
 			"imageOrder": [0, 1, 0, 1],
-			"redrawParent": true,
 			"callback" : "setUnitTimerAccumulate"
 		},
 		
@@ -274,7 +272,6 @@
 			"type": "toggleButton",
 			"image": "lobby/checkbox",
 			"imageOrder": [0, 1, 0, 1],
-			"redrawParent": true,
 			"callback" : "setSimturnAI"
 		},
 		{

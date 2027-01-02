@@ -14,7 +14,7 @@
 		{
 			"name": "availableCreaturesAsDwellingLabelCheckbox",
 			"type": "toggleButton",
-			"image": "sysopchk.def",
+			"image": "lobby/checkbox",
 			"help": "vcmi.otherOptions.availableCreaturesAsDwellingLabel",
 			"position": {"x": 25, "y": 26},
 			"callback": "availableCreaturesAsDwellingLabelChanged"
@@ -33,7 +33,7 @@
 		{
 			"name": "compactTownCreatureInfoCheckbox",
 			"type": "toggleButton",
-			"image": "sysopchk.def",
+			"image": "lobby/checkbox",
 			"help": "vcmi.otherOptions.compactTownCreatureInfo",
 			"position": {"x": 25, "y": 59},
 			"callback": "compactTownCreatureInfoChanged"

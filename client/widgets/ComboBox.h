@@ -68,4 +68,8 @@ public:
 	void setItem(const void *);
 
 	void updateListItems();
+	void setDropDownEnabled(bool enabled);
+
+private:
+	bool dropDownEnabled = true;
 };

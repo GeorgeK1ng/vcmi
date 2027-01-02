@@ -266,6 +266,35 @@ void AssetGenerator::initialize()
 		ImageLocator(deleteNormal, EImageBlitMode::OPAQUE),
 		ImageLocator(deleteNormal, EImageBlitMode::OPAQUE)
 	};
+	// Reuse the brown checkbox used by the settings dialogs.  The lobby
+	// checkbox has the same 32x24 dimensions, so there is no reason to ship a
+	// second copy of the checkmark and disabled-circle frames.
+	const auto checkbox = AnimationPath::builtin("SPRITES/lobby/checkbox");
+	const auto settingsCheckbox = AnimationPath::builtin("sysopchk.def");
+	constexpr int uncheckedFrame = 0;
+	constexpr int checkedFrame = 1;
+	const auto unchecked = ImageLocator(settingsCheckbox, uncheckedFrame, 0, EImageBlitMode::COLORKEY);
+	const auto checked = ImageLocator(settingsCheckbox, checkedFrame, 0, EImageBlitMode::COLORKEY);
+	animationFiles[checkbox][0] = {
+		unchecked,
+		checked,
+		unchecked,
+		checked
+	};
+
+	// Battle Mode uses the same glyph at 18x18. Crop the transparent padding
+	// from SYSOPCHK instead of keeping a second pair of bitmap files.
+	const auto smallCheckboxOff = ImagePath::builtin("lobby/checkboxSmallOff.png");
+	const auto smallCheckboxOn = ImagePath::builtin("lobby/checkboxSmallOn.png");
+	const Rect smallCheckboxSource(7, 2, 18, 18);
+	imageFiles[smallCheckboxOff] = [this, smallCheckboxSource]() { return createLobbyCheckboxFrame(uncheckedFrame, smallCheckboxSource); };
+	imageFiles[smallCheckboxOn] = [this, smallCheckboxSource]() { return createLobbyCheckboxFrame(checkedFrame, smallCheckboxSource); };
+	animationFiles[AnimationPath::builtin("SPRITES/lobby/checkboxSmall")][0] = {
+		ImageLocator(smallCheckboxOff, EImageBlitMode::OPAQUE),
+		ImageLocator(smallCheckboxOn, EImageBlitMode::OPAQUE),
+		ImageLocator(smallCheckboxOff, EImageBlitMode::OPAQUE),
+		ImageLocator(smallCheckboxOn, EImageBlitMode::OPAQUE)
+	};
 	imageFiles[ImagePath::builtin("SpellBookLarge.png")] = [this](){ return createBigSpellBook();};
 	imageFiles[ImagePath::builtin("MuPopUpCustom.png")] = [this](){ return createMuPopUpCustom();};
 
@@ -1767,6 +1796,14 @@ AssetGenerator::CanvasPtr AssetGenerator::createLobbyDeleteButton(bool pressed) 
 	canvas.drawLine(Point(crossEnd.x, crossStart.y), Point(crossStart.x, crossEnd.y), crossRed, crossRed);
 	canvas.drawLine(Point(crossEnd.x + 1, crossStart.y), Point(crossStart.x + 1, crossEnd.y), crossRed, crossRed);
 
+	return image;
+}
+
+AssetGenerator::CanvasPtr AssetGenerator::createLobbyCheckboxFrame(int frame, const Rect & sourceRect) const
+{
+	auto source = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("sysopchk.def"), EImageBlitMode::COLORKEY)->getImage(frame);
+	auto image = ENGINE->renderHandler().createImage(Point(sourceRect.w, sourceRect.h), CanvasScalingPolicy::IGNORE);
+	image->getCanvas().draw(source, Point(0, 0), sourceRect);
 	return image;
 }
 

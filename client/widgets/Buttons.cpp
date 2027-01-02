@@ -489,6 +489,10 @@ CToggleButton::CToggleButton(Point position, const AnimationPath &defName, const
   callbackSelected(callbackSelected)
 {
 	addUsedEvents(DOUBLECLICK);
+	// Toggle frames may contain transparent pixels (the shared lobby checkbox
+	// does). Always redraw the parent so an old frame cannot remain visible
+	// underneath the new one after a state change.
+	setRedrawParent(true);
 }
 
 void CToggleButton::doSelect(bool on)

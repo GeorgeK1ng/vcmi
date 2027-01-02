@@ -152,6 +152,7 @@ RandomMapTab::RandomMapTab():
 		// simultaneous-turns preset selector.
 		if(auto templateSelector = widget<ComboBox>("templateList"))
 		{
+			templateSelector->setDropDownEnabled(false);
 			templateSelector->moveBy(Point(-104, 0));
 			templateSelector->setImage(AnimationPath::builtin("lobby/dropdown"));
 			templateSelector->setImageOrder(0, 1, 1, 0);
